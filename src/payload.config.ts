@@ -9,9 +9,14 @@ import { Categories } from './collections/Categories'
 import { ContactEnquiries } from './collections/ContactEnquiries'
 import { DemoRequests } from './collections/DemoRequests'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
 import { PartnerApplications } from './collections/PartnerApplications'
+import { Partners } from './collections/Partners'
 import { Posts } from './collections/Posts'
+import { Products } from './collections/Products'
+import { ProtectedMedia } from './collections/ProtectedMedia'
 import { ReportRequests } from './collections/ReportRequests'
+import { Resources } from './collections/Resources'
 import { TeamMembers } from './collections/TeamMembers'
 import { Users } from './collections/Users'
 
@@ -44,6 +49,11 @@ export default buildConfig({
     PartnerApplications,
     ContactEnquiries,
     ReportRequests,
+    Partners,
+    Resources,
+    Products,
+    Orders,
+    ProtectedMedia,
     Media,
     TeamMembers,
     Users,

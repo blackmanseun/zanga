@@ -63,6 +63,7 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
+    partners: PartnerAuthOperations;
     users: UserAuthOperations;
   };
   blocks: {};
@@ -74,6 +75,11 @@ export interface Config {
     'partner-applications': PartnerApplication;
     'contact-enquiries': ContactEnquiry;
     'report-requests': ReportRequest;
+    partners: Partner;
+    resources: Resource;
+    products: Product;
+    orders: Order;
+    'protected-media': ProtectedMedia;
     media: Media;
     'team-members': TeamMember;
     users: User;
@@ -91,6 +97,11 @@ export interface Config {
     'partner-applications': PartnerApplicationsSelect<false> | PartnerApplicationsSelect<true>;
     'contact-enquiries': ContactEnquiriesSelect<false> | ContactEnquiriesSelect<true>;
     'report-requests': ReportRequestsSelect<false> | ReportRequestsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'protected-media': ProtectedMediaSelect<false> | ProtectedMediaSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -109,10 +120,28 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: Partner | User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
+  };
+}
+export interface PartnerAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
   };
 }
 export interface UserAuthOperations {
@@ -318,6 +347,166 @@ export interface ReportRequest {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: string;
+  name: string;
+  organisation?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  /**
+   * Controls whether the partner can sign in. Only approved partners can log in.
+   */
+  status: 'pending' | 'approved' | 'suspended';
+  source: 'self-signup' | 'migrated';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'partners';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: string;
+  title: string;
+  description?: string | null;
+  /**
+   * Partner-only resources are invisible to non-partners.
+   */
+  accessLevel: 'public' | 'partner-only';
+  file: string | ProtectedMedia;
+  category?: string | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Private files for gated resources and shop products — delivered only via expiring links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protected-media".
+ */
+export interface ProtectedMedia {
+  id: string;
+  /**
+   * Optional internal label to identify this file.
+   */
+  label?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  title: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Partner-only products are invisible to non-partners.
+   */
+  accessLevel: 'public' | 'partner-only';
+  /**
+   * One row per currency. One currency is charged per order.
+   */
+  prices: {
+    currency: 'USD' | 'ZMW';
+    amount: number;
+    id?: string | null;
+  }[];
+  /**
+   * The digital file delivered to the buyer after a verified payment.
+   */
+  file: string | ProtectedMedia;
+  /**
+   * Uncheck to hide from the shop without deleting.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  /**
+   * Unique human-readable reference used for tracking.
+   */
+  orderRef: string;
+  /**
+   * Set when the buyer is a logged-in partner.
+   */
+  partner?: (string | null) | Partner;
+  /**
+   * Set for guest checkout.
+   */
+  guestEmail?: string | null;
+  items: {
+    product: string | Product;
+    /**
+     * Snapshot of the product title at purchase.
+     */
+    title: string;
+    currency: 'USD' | 'ZMW';
+    amount: number;
+    id?: string | null;
+  }[];
+  currency: 'USD' | 'ZMW';
+  total: number;
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  /**
+   * DPO transaction token, used for server-side verification.
+   */
+  dpoToken?: string | null;
+  fulfilmentStatus: 'pending' | 'delivered';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team-members".
  */
 export interface TeamMember {
@@ -417,6 +606,26 @@ export interface PayloadLockedDocument {
         value: string | ReportRequest;
       } | null)
     | ({
+        relationTo: 'partners';
+        value: string | Partner;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: string | Resource;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'protected-media';
+        value: string | ProtectedMedia;
+      } | null)
+    | ({
         relationTo: 'media';
         value: string | Media;
       } | null)
@@ -429,10 +638,15 @@ export interface PayloadLockedDocument {
         value: string | User;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
+  user:
+    | {
+        relationTo: 'partners';
+        value: string | Partner;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -442,10 +656,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: string;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
+  user:
+    | {
+        relationTo: 'partners';
+        value: string | Partner;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   key?: string | null;
   value?:
     | {
@@ -573,6 +792,111 @@ export interface ReportRequestsSelect<T extends boolean = true> {
   status?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  organisation?: T;
+  phone?: T;
+  country?: T;
+  status?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  accessLevel?: T;
+  file?: T;
+  category?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  accessLevel?: T;
+  prices?:
+    | T
+    | {
+        currency?: T;
+        amount?: T;
+        id?: T;
+      };
+  file?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderRef?: T;
+  partner?: T;
+  guestEmail?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        title?: T;
+        currency?: T;
+        amount?: T;
+        id?: T;
+      };
+  currency?: T;
+  total?: T;
+  paymentStatus?: T;
+  dpoToken?: T;
+  fulfilmentStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protected-media_select".
+ */
+export interface ProtectedMediaSelect<T extends boolean = true> {
+  label?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
