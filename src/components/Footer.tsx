@@ -8,7 +8,7 @@ const footerColumns: { heading: string; links: { label: string; href: string; hi
             {label: 'Solutions', href: '#'},
             {label: 'Products', href: '#'},
             {label: 'Assessments', href: '#'},
-            {label: 'Pricing', href: '#'},
+            {label: 'Pricing', href: '/pricing'},
             {label: 'Partners', href: '#'},
             {label: 'Resources', href: '#'},
             {label: 'About', href: '/about', hidden: true},

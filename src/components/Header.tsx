@@ -154,7 +154,7 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  { type: 'link', label: 'Pricing', href: '#' },
+  { type: 'link', label: 'Pricing', href: '/pricing' },
   // The Partners dropdown is parked in git history while Become a Partner is the only live page.
   { type: 'link', label: 'Partners', href: '/partners/become-a-partner' },
   {
