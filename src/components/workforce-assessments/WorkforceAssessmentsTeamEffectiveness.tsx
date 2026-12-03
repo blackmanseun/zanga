@@ -60,11 +60,11 @@ export default function WorkforceAssessmentsTeamEffectiveness() {
                         className="relative overflow-hidden mt-8 lg:mt-0 rounded-2xl p-8 lg:p-10 h-full"
                     >
                         <Image
-                            src="https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/302"
+                            src="https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/403"
                             alt=""
                             fill
                             sizes="(min-width: 1280px) 550px, 100vw"
-                            className="object-cover"
+                            className="object-top"
                         />
                         <div className="absolute inset-0 bg-slate-800/65"/>
 
