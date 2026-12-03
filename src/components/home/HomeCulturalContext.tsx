@@ -15,7 +15,7 @@ type OrbitPhoto = {
 const orbitPhotos: OrbitPhoto[] = [
   { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/2', size: 80, x: '50%', y: '10.7%', rotate: -6, delay: 0 },
   { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/9', size: 64, x: '77.8%', y: '22.2%', rotate: 4, delay: 0.25 },
-  { src: '/images/11.jpg', size: 80, x: '89.3%', y: '50%', rotate: -3, delay: 0.5 },
+  { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/11', size: 80, x: '89.3%', y: '50%', rotate: -3, delay: 0.5 },
   { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/13', size: 64, x: '77.8%', y: '77.8%', rotate: 5, delay: 0.75 },
   { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/15', size: 80, x: '50%', y: '89.3%', rotate: -5, delay: 1 },
   { src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/7', size: 64, x: '22.2%', y: '77.8%', rotate: 3, delay: 1.25 },

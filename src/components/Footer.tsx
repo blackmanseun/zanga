@@ -1,26 +1,28 @@
 import React from 'react'
 import Link from 'next/link'
 
-const footerColumns: { heading: string; links: { label: string; href: string; hidden?: boolean }[] }[] = [
+const footerColumns: { heading: string; hidden?: boolean; links: { label: string; href: string; hidden?: boolean }[] }[] = [
     {
         heading: 'Navigate',
+        hidden: true,
         links: [
             {label: 'Solutions', href: '#'},
             {label: 'Products', href: '#'},
             {label: 'Assessments', href: '#'},
-            {label: 'Pricing', href: '#'},
-            {label: 'Partners', href: '#'},
-            {label: 'Resources', href: '#'},
-            {label: 'About', href: '/about', hidden: true},
+            {label: 'Pricing', href: '/pricing'},
+            {label: 'Partners', href: '/partners/become-a-partner'},
+            {label: 'Resources', href: '/resources'},
+            {label: 'About', href: '/about'},
         ],
     },
     {
         heading: 'Company',
+        hidden: true,
         links: [
             {label: 'Coach Login', href: '#'},
-            {label: 'Insights', href: '#'},
-            {label: 'Big Data Report', href: '#'},
-            {label: 'Contact', href: '/contact', hidden: true},
+            {label: 'Insights', href: '/insights'},
+            {label: 'Big Data Report', href: '/big-data-report'},
+            {label: 'Contact', href: '/contact'},
         ],
     },
     {
@@ -61,6 +63,7 @@ const socialLinks = [
 const hasPage = (href: string) => href !== '#'
 
 const visibleFooterColumns = footerColumns
+    .filter((column) => !column.hidden)
     .map((column) => ({...column, links: column.links.filter((link) => !link.hidden && hasPage(link.href))}))
     .filter((column) => column.links.length > 0)
 

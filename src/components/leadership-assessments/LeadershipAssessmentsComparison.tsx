@@ -55,7 +55,7 @@ export default function LeadershipAssessmentsComparison() {
             style={{ backgroundColor: 'rgb(250, 248, 246)' }}
             className="scroll-mt-24 relative overflow-hidden md:py-20 py-14 px-4 sm:px-6 lg:px-8">
             <div className="absolute inset-0">
-                <div className="bg-[#282A30] w-full h-[40%]"/>
+                <div className="bg-[#282A30] w-full h-[45%]"/>
             </div>
             <div className="relative max-w-7xl mx-auto">
                 <Reveal className="mb-10 md:text-center">

@@ -7,12 +7,19 @@ import OpenModalButton from '@/components/modal/OpenModalButton'
 const partnerFaces: { src: string; objectPosition?: string }[] = [
     {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/1'},
     {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/6'},
-    {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/13', objectPosition: '50% 30%'},
-    {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/19', objectPosition: '50% 30%'},
+    {
+        src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/13',
+        objectPosition: '50% 30%'
+    },
+    {
+        src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/19',
+        objectPosition: '50% 30%'
+    },
     {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/10'},
-    {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/8', objectPosition: '50% 8%'},
-    {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/15'},
-    {src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/16', objectPosition: '50% 0%'},
+    {
+        src: 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/headshot/8',
+        objectPosition: '50% 8%'
+    },
 ]
 
 export default function BecomePartnerHero() {
@@ -22,8 +29,8 @@ export default function BecomePartnerHero() {
             className="md:py-28 py-14 px-4 sm:px-6 lg:px-8"
         >
             <div
-                className="max-w-7xl mx-auto md:grid md:grid-cols-2 xl:grid-cols-7 md:gap-16 space-y-10 md:space-y-0 items-center">
-                <Reveal className="xl:col-span-3">
+                className="max-w-7xl mx-auto md:grid md:grid-cols-2 md:gap-16 space-y-10 md:space-y-0 items-center">
+                <Reveal>
                     <h1 className="text-[2.2rem] md:text-[3rem] leading-[1.1] font-bold mb-6 font-MonaSans text-gray-700">
                         Build with Zanga. <br/>
                         <span className="text-olive">Grow with Zanga.</span>
@@ -53,8 +60,8 @@ export default function BecomePartnerHero() {
                     </div>
                 </Reveal>
 
-                <Reveal className="xl:col-span-4" delayMs={120}>
-                    <div className="grid grid-cols-4 gap-3 sm:gap-4">
+                <Reveal delayMs={120}>
+                    <div className="grid grid-cols-3 gap-3 sm:gap-4">
                         {partnerFaces.map((face, i) => (
                             <div
                                 key={face.src}

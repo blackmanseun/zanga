@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useModal, type ModalKey } from '@/components/modal/ModalProvider'
 
-type SimpleLink = { label: string; href: string; hidden?: boolean }
+type SimpleLink = { label: string; href: string; hidden?: boolean; modal?: ModalKey }
 
 type MegaColumn = {
   heading: string
@@ -154,9 +154,58 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  { type: 'link', label: 'Pricing', href: '#' },
-  // The Partners dropdown is parked in git history while Become a Partner is the only live page.
-  { type: 'link', label: 'Partners', href: '/partners/become-a-partner' },
+  { type: 'link', label: 'Pricing', href: '/pricing' },
+  {
+    type: 'mega',
+    label: 'Partners',
+    menu: {
+      columns: [
+        {
+          heading: 'Become a Partner',
+          headingHref: '/partners/become-a-partner',
+          links: [
+            { label: 'Coach / Practitioner', href: '/partners/become-a-partner#coach-practitioner' },
+            { label: 'Referral Partner', href: '/partners/become-a-partner#referral-partner' },
+            { label: 'Reseller / Franchise', href: '/partners/become-a-partner#reseller-franchise' },
+            { label: 'White Label', href: '/partners/become-a-partner#white-label' },
+            { label: 'Technology Partner', href: '/partners/become-a-partner#technology-partner' },
+            { label: 'Research Partner', href: '/partners/become-a-partner#research-partner' },
+          ],
+        },
+        {
+          heading: 'Partner Models',
+          headingHref: '/partners/partner-models',
+          links: [
+            { label: 'Benefits', href: '/partners/become-a-partner#benefits' },
+            { label: 'Commercial Models', href: '/partners/become-a-partner#commercial-models' },
+            // No section yet — parked on '#' so the filter hides them until one exists.
+            { label: 'Certification', href: '#' },
+            { label: 'Implementation Support', href: '#' },
+            { label: 'Market Rights', href: '#' },
+          ],
+        },
+        {
+          heading: 'Partner Resources',
+          links: [
+            { label: 'Partner FAQs', href: '/partners/become-a-partner#partner-faqs' },
+            // No section yet — parked on '#' so the filter hides them until one exists.
+            { label: 'Sales Materials', href: '#' },
+            { label: 'Certification Information', href: '#' },
+            { label: 'Support', href: '#' },
+          ],
+        },
+        {
+          heading: 'Existing Partners',
+          links: [
+            // Login lives on the Business Partner Login button for now — parked until a page exists.
+            { label: 'Business Partner Login', href: '#' },
+            { label: 'Partner Login (future)', href: '#' },
+            { label: 'Contact Partner Team', href: '#', modal: 'book-a-demo' },
+          ],
+        },
+      ],
+    },
+  },
   {
     type: 'mega',
     label: 'Resources',
@@ -223,7 +272,7 @@ const visibleNavItems: NavItem[] = navItems.flatMap((item): NavItem[] => {
   if (item.type === 'link') return !item.hidden && hasPage(item.href) ? [item] : []
 
   const columns = item.menu.columns.flatMap((column): MegaColumn[] => {
-    const links = column.links?.filter((link) => !link.hidden && hasPage(link.href))
+    const links = column.links?.filter((link) => !link.hidden && (link.modal || hasPage(link.href)))
     return links?.length || hasPage(column.headingHref) ? [{ ...column, links }] : []
   })
   return columns.length ? [{ ...item, menu: { ...item.menu, columns } }] : []
@@ -264,6 +313,7 @@ function menuHasPathname(menu: MegaMenu, pathname: string) {
 }
 
 function MegaColumnView({ column, onNavigate }: { column: MegaColumn; onNavigate: () => void }) {
+  const { openModal } = useModal()
   const isPromo = column.variant === 'promo'
   const hasLinks = (column.links?.length ?? 0) > 0
 
@@ -285,13 +335,26 @@ function MegaColumnView({ column, onNavigate }: { column: MegaColumn; onNavigate
           <ul className="space-y-2">
             {column.links!.map((link) => (
               <li key={link.label}>
-                <Link
-                  href={link.href}
-                  onClick={onNavigate}
-                  className="block text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
-                >
-                  {link.label}
-                </Link>
+                {link.modal ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate()
+                      openModal(link.modal!)
+                    }}
+                    className="block text-left text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                ) : (
+                  <Link
+                    href={link.href}
+                    onClick={onNavigate}
+                    className="block text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -493,16 +556,30 @@ export default function Header() {
                                       </p>
                                     )}
                                     <div className="flex flex-col gap-1">
-                                      {column.links.map((link) => (
-                                        <Link
-                                          key={link.label}
-                                          href={link.href}
-                                          onClick={() => setMenuOpen(false)}
-                                          className="py-1 text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
-                                        >
-                                          {link.label}
-                                        </Link>
-                                      ))}
+                                      {column.links.map((link) =>
+                                        link.modal ? (
+                                          <button
+                                            key={link.label}
+                                            type="button"
+                                            onClick={() => {
+                                              setMenuOpen(false)
+                                              openModal(link.modal!)
+                                            }}
+                                            className="py-1 text-left text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
+                                          >
+                                            {link.label}
+                                          </button>
+                                        ) : (
+                                          <Link
+                                            key={link.label}
+                                            href={link.href}
+                                            onClick={() => setMenuOpen(false)}
+                                            className="py-1 text-sm text-gray-600 hover:text-terracotta font-Montserrat transition-colors"
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ),
+                                      )}
                                     </div>
                                   </>
                                 ) : (
