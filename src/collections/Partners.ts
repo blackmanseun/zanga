@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
+import { sendApprovalEmail } from '../email/partnerEmails'
+
+const loginUrl = () =>
+  `${(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')}/partners/login`
 
 /**
  * Partner accounts — a SEPARATE auth collection from admin `users`, so partners
@@ -45,6 +49,21 @@ export const Partners: CollectionConfig = {
             'Your partner account is pending approval. You will be able to sign in once it has been approved.',
           )
         }
+      },
+    ],
+    // Email the partner when an admin approves a previously-pending account.
+    // Migrated accounts are created already-approved and get an activation email
+    // from the import script instead, so only approval transitions fire here.
+    afterChange: [
+      async ({ doc, previousDoc, operation }) => {
+        const becameApproved =
+          operation === 'update' &&
+          (previousDoc as { status?: string })?.status !== 'approved' &&
+          (doc as { status?: string })?.status === 'approved'
+        if (!becameApproved) return
+        const partner = doc as { email?: string; firstName?: string }
+        if (!partner.email) return
+        await sendApprovalEmail({ to: partner.email, firstName: partner.firstName, loginUrl: loginUrl() })
       },
     ],
   },

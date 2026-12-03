@@ -1,0 +1,158 @@
+'use server'
+
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { HONEYPOT_FIELD } from '@/forms/options'
+import { createOdooLead } from '@/forms/odoo'
+import { sendResetEmail } from '@/email/partnerEmails'
+
+export type AuthResult = { ok: true; message?: string } | { ok: false; error: string }
+
+const GENERIC_ERROR = 'Something went wrong. Please try again in a moment.'
+const MIN_PASSWORD = 8
+
+const text = (formData: FormData, name: string) => {
+  const value = formData.get(name)
+  return typeof value === 'string' ? value.trim() : ''
+}
+const optional = (value: string) => value || undefined
+const isBot = (formData: FormData) => text(formData, HONEYPOT_FIELD) !== ''
+
+const serverURL = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+const resetLink = (token: string) => `${serverURL()}/partners/reset/${token}`
+
+/**
+ * Self-serve partner signup. Always creates the account as `pending` /
+ * `self-signup` regardless of any submitted status, and runs with
+ * overrideAccess because the `partners` collection forbids open creation.
+ * An admin must approve the account before the partner can sign in.
+ */
+export async function registerPartner(formData: FormData): Promise<AuthResult> {
+  if (isBot(formData)) return { ok: true }
+
+  const firstName = text(formData, 'firstName')
+  const lastName = text(formData, 'lastName')
+  const email = text(formData, 'email').toLowerCase()
+  const phone = optional(text(formData, 'phone'))
+  const country = optional(text(formData, 'country'))
+
+  if (!firstName || !lastName || !email) {
+    return { ok: false, error: 'Please provide your first name, last name and email.' }
+  }
+
+  let created = false
+  try {
+    const payload = await getPayload({ config })
+    await payload.create({
+      collection: 'partners',
+      overrideAccess: true,
+      data: {
+        firstName,
+        lastName,
+        email,
+        phone,
+        country,
+        status: 'pending',
+        source: 'self-signup',
+      },
+    })
+    created = true
+  } catch (error) {
+    // Payload throws a ValidationError when the unique email already exists.
+    const message = error instanceof Error ? error.message : ''
+    if (/duplicate|unique|already/i.test(message)) {
+      return { ok: false, error: 'An account with this email already exists. Try signing in or resetting your password.' }
+    }
+    console.error('Partner signup failed', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+
+  // Additive: alert the team in Odoo CRM. Never fails the signup.
+  if (created) {
+    await createOdooLead({
+      name: `Partner signup — ${firstName} ${lastName}`,
+      contactName: `${firstName} ${lastName}`,
+      email,
+      phone,
+      details: [
+        ['First name', firstName],
+        ['Last name', lastName],
+        ['Email', email],
+        ['Phone', phone],
+        ['Country', country],
+        ['Type', 'Self-serve partner account signup (pending approval)'],
+      ],
+    })
+  }
+
+  return {
+    ok: true,
+    message: 'Thanks for signing up. Your account is pending approval — we’ll email you once it’s been reviewed.',
+  }
+}
+
+/**
+ * Start a password reset. Generates a reset token (without Payload's built-in
+ * mailer) and sends our own Brevo email. Always reports success so the response
+ * never reveals whether an address has an account.
+ */
+export async function requestPasswordReset(formData: FormData): Promise<AuthResult> {
+  if (isBot(formData)) return { ok: true }
+
+  const email = text(formData, 'email').toLowerCase()
+  const generic: AuthResult = {
+    ok: true,
+    message: 'If an account exists for that email, a password reset link is on its way.',
+  }
+  if (!email) return generic
+
+  try {
+    const payload = await getPayload({ config })
+    const token = await payload.forgotPassword({
+      collection: 'partners',
+      data: { email },
+      disableEmail: true,
+    })
+    if (token) {
+      const partner = await payload
+        .find({ collection: 'partners', where: { email: { equals: email } }, limit: 1, overrideAccess: true })
+        .then((r) => r.docs[0] as { firstName?: string } | undefined)
+      await sendResetEmail({ to: email, firstName: partner?.firstName, link: resetLink(token) })
+    }
+  } catch (error) {
+    // Includes "no user found" — swallow it so the response stays uniform.
+    console.error('Password reset request failed (suppressed to avoid enumeration)', error)
+  }
+
+  return generic
+}
+
+/**
+ * Complete a password reset or first-time activation: both use the same reset
+ * token. On success the partner is sent to the login page to sign in afresh.
+ */
+export async function setPassword(formData: FormData): Promise<AuthResult> {
+  const token = text(formData, 'token')
+  const password = text(formData, 'password')
+  const confirm = text(formData, 'confirmPassword')
+
+  if (!token) return { ok: false, error: 'This link is invalid. Please request a new one.' }
+  if (password.length < MIN_PASSWORD) {
+    return { ok: false, error: `Password must be at least ${MIN_PASSWORD} characters.` }
+  }
+  if (password !== confirm) return { ok: false, error: 'The two passwords do not match.' }
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.resetPassword({
+      collection: 'partners',
+      data: { token, password },
+      overrideAccess: true,
+    })
+  } catch (error) {
+    console.error('Set password failed', error)
+    return { ok: false, error: 'This link is invalid or has expired. Please request a new one.' }
+  }
+
+  return { ok: true, message: 'Your password has been set. You can now sign in.' }
+}
