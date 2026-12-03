@@ -351,9 +351,14 @@ export interface ReportRequest {
  */
 export interface Partner {
   id: string;
-  name: string;
-  organisation?: string | null;
+  firstName: string;
+  lastName: string;
+  /**
+   * Contact number (CSV column "Cell").
+   */
   phone?: string | null;
+  address?: string | null;
+  city?: string | null;
   country?: string | null;
   /**
    * Controls whether the partner can sign in. Only approved partners can log in.
@@ -451,7 +456,7 @@ export interface Product {
    * One row per currency. One currency is charged per order.
    */
   prices: {
-    currency: 'USD' | 'ZMW';
+    currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
     amount: number;
     id?: string | null;
   }[];
@@ -490,11 +495,11 @@ export interface Order {
      * Snapshot of the product title at purchase.
      */
     title: string;
-    currency: 'USD' | 'ZMW';
+    currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
     amount: number;
     id?: string | null;
   }[];
-  currency: 'USD' | 'ZMW';
+  currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
   total: number;
   paymentStatus: 'pending' | 'paid' | 'failed';
   /**
@@ -798,9 +803,11 @@ export interface ReportRequestsSelect<T extends boolean = true> {
  * via the `definition` "partners_select".
  */
 export interface PartnersSelect<T extends boolean = true> {
-  name?: T;
-  organisation?: T;
+  firstName?: T;
+  lastName?: T;
   phone?: T;
+  address?: T;
+  city?: T;
   country?: T;
   status?: T;
   source?: T;

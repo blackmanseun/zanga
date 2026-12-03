@@ -12,13 +12,14 @@ import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
  *     'approved' and source 'migrated', then emailed an activation link to set
  *     their own password.
  *
- * Profile fields below are PLACEHOLDERS — finalise them from the CSV columns.
+ * Profile fields match the migration CSV columns:
+ *   First Name, Last Name, Email, Cell, Address, City, Country.
  */
 export const Partners: CollectionConfig = {
   slug: 'partners',
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'name', 'organisation', 'status', 'source', 'createdAt'],
+    defaultColumns: ['email', 'firstName', 'lastName', 'status', 'source', 'createdAt'],
     group: 'Partners',
   },
   auth: {
@@ -49,17 +50,27 @@ export const Partners: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
+      name: 'firstName',
       type: 'text',
       required: true,
     },
-    // --- Placeholder profile fields (finalise from the CSV) ---
     {
-      name: 'organisation',
+      name: 'lastName',
+      type: 'text',
+      required: true,
+    },
+    // --- Profile (from the migration CSV) ---
+    {
+      name: 'phone',
+      type: 'text',
+      admin: { description: 'Contact number (CSV column "Cell").' },
+    },
+    {
+      name: 'address',
       type: 'text',
     },
     {
-      name: 'phone',
+      name: 'city',
       type: 'text',
     },
     {
