@@ -35,9 +35,17 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
   const email = text(formData, 'email').toLowerCase()
   const phone = optional(text(formData, 'phone'))
   const country = optional(text(formData, 'country'))
+  const password = text(formData, 'password')
+  const confirm = text(formData, 'confirmPassword')
 
   if (!firstName || !lastName || !email) {
     return { ok: false, error: 'Please provide your first name, last name and email.' }
+  }
+  if (password.length < MIN_PASSWORD) {
+    return { ok: false, error: `Password must be at least ${MIN_PASSWORD} characters.` }
+  }
+  if (password !== confirm) {
+    return { ok: false, error: 'The two passwords do not match.' }
   }
 
   let created = false
@@ -52,6 +60,7 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
         email,
         phone,
         country,
+        password,
         status: 'pending',
         source: 'self-signup',
       },

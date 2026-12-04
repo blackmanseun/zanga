@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { inputClasses, labelClasses, FormError, HoneypotField, SuccessMessage } from '@/components/modal/ModalFormFields'
+import { inputClasses, labelClasses, FormError, HoneypotField, PhoneField, SuccessMessage } from '@/components/modal/ModalFormFields'
 import { registerPartner } from '@/partners/actions'
 import { useAuthForm } from './useAuthForm'
 
@@ -36,13 +36,21 @@ export default function PartnerSignupForm() {
         <input id="su-email" name="email" type="email" required autoComplete="email" className={inputClasses} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="su-phone" className={labelClasses}>Phone</label>
-          <input id="su-phone" name="phone" type="tel" autoComplete="tel" className={inputClasses} />
-        </div>
+        <PhoneField id="su-phone" name="phone" label="Phone" />
         <div>
           <label htmlFor="su-country" className={labelClasses}>Country</label>
           <input id="su-country" name="country" type="text" autoComplete="country-name" className={inputClasses} />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="su-password" className={labelClasses}>Password<Required /></label>
+          <input id="su-password" name="password" type="password" required minLength={8} autoComplete="new-password" className={inputClasses} />
+          <p className="text-gray-400 text-xs font-Montserrat mt-1.5">At least 8 characters.</p>
+        </div>
+        <div>
+          <label htmlFor="su-confirm" className={labelClasses}>Confirm password<Required /></label>
+          <input id="su-confirm" name="confirmPassword" type="password" required minLength={8} autoComplete="new-password" className={inputClasses} />
         </div>
       </div>
       <HoneypotField />
