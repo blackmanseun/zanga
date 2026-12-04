@@ -48,9 +48,26 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
     return { ok: false, error: 'The two passwords do not match.' }
   }
 
+  const EXISTS_ERROR =
+    'An account with this email already exists. Try signing in, or reset your password if you’ve forgotten it.'
+
   let created = false
   try {
     const payload = await getPayload({ config })
+
+    // Explicitly flag a repeat signup: Payload's own duplicate-email error comes
+    // back as a generic validation error, so check first and give a clear message.
+    const existing = await payload.find({
+      collection: 'partners',
+      where: { email: { equals: email } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (existing.totalDocs > 0) {
+      return { ok: false, error: EXISTS_ERROR }
+    }
+
     await payload.create({
       collection: 'partners',
       overrideAccess: true,
@@ -67,10 +84,10 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
     })
     created = true
   } catch (error) {
-    // Payload throws a ValidationError when the unique email already exists.
+    // Fallback: catch a duplicate that slipped past the pre-check (race condition).
     const message = error instanceof Error ? error.message : ''
-    if (/duplicate|unique|already/i.test(message)) {
-      return { ok: false, error: 'An account with this email already exists. Try signing in or resetting your password.' }
+    if (/duplicate|unique|already|registered/i.test(message)) {
+      return { ok: false, error: EXISTS_ERROR }
     }
     console.error('Partner signup failed', error)
     return { ok: false, error: GENERIC_ERROR }

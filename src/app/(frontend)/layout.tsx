@@ -1,11 +1,8 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { Lora } from 'next/font/google'
-import Header from '../../components/Header'
-import Footer from '../../components/Footer'
-import ScrollToTop from '../../components/ui/ScrollToTop'
+import SiteFrame from '../../components/SiteFrame'
 import ModalProvider from '../../components/modal/ModalProvider'
-import LiveChat from '../../components/LiveChat'
 import '../globals.css'
 
 const lora = Lora({ subsets: ['latin'], variable: '--font-lora' })
@@ -21,11 +18,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
     <html lang="en" className={lora.variable}>
       <body className="bg-white text-gray-900 antialiased">
         <ModalProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <ScrollToTop />
-          <LiveChat />
+          <SiteFrame>{children}</SiteFrame>
         </ModalProvider>
       </body>
     </html>

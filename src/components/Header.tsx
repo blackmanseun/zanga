@@ -197,9 +197,7 @@ const navItems: NavItem[] = [
         {
           heading: 'Existing Partners',
           links: [
-            // Login lives on the Business Partner Login button for now — parked until a page exists.
-            { label: 'Business Partner Login', href: '#' },
-            { label: 'Partner Login (future)', href: '#' },
+            { label: 'Business Partner Login', href: '/partners/login' },
             { label: 'Contact Partner Team', href: '#', modal: 'book-a-demo' },
           ],
         },
@@ -262,7 +260,7 @@ type NavButton = SimpleLink & {
 }
 
 const allNavButtons: NavButton[] = [
-  { label: 'Business Partner Login', href: '#', variant: 'solid', modal: 'partner-login-unavailable' },
+  { label: 'Business Partner Login', href: '/partners/login', variant: 'solid' },
 ]
 
 /** Links still on '#' have no page yet, so they're hidden until one exists. */

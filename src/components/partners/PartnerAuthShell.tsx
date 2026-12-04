@@ -1,7 +1,13 @@
 import React from 'react'
 import Link from 'next/link'
+import PartnerAuthPanel from './PartnerAuthPanel'
 
-/** Centered card used by all partner auth pages (login, signup, reset, activate). */
+/**
+ * Split-screen shell used by all partner auth pages (login, signup, reset,
+ * activate): the form on the left, a brand/testimonial panel on the right.
+ * Rendered full-bleed (the site header/footer are hidden on these routes via
+ * SiteFrame), so it includes its own "back to website" link.
+ */
 export default function PartnerAuthShell({
   title,
   subtitle,
@@ -14,18 +20,40 @@ export default function PartnerAuthShell({
   footer?: React.ReactNode
 }) {
   return (
-    <section className="min-h-[70vh] flex items-center justify-center px-4 py-16" style={{ backgroundColor: 'rgb(250, 248, 246)' }}>
-      <div className="w-full max-w-md">
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)] p-8 sm:p-10">
-          <Link href="/" className="inline-block mb-6 text-xl font-bold text-gray-800 font-MonaSans tracking-tight">
-            Zanga
+    <div className="min-h-screen grid lg:grid-cols-2 bg-white">
+      {/* Left: form column */}
+      <div className="flex flex-col justify-center px-6 sm:px-10 lg:px-16 py-10">
+        <div className="w-full max-w-md mx-auto lg:mx-0">
+          <Link
+            href="/"
+            className="flex w-fit items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 font-Montserrat mb-10 transition-colors"
+          >
+            <span aria-hidden="true">&#8592;</span> Back to website
           </Link>
-          <h1 className="text-2xl font-bold text-gray-800 font-MonaSans mb-2">{title}</h1>
-          {subtitle ? <p className="text-gray-500 text-sm font-Montserrat mb-6 leading-relaxed">{subtitle}</p> : <div className="mb-6" />}
+
+          <Link href="/" className="block w-fit mb-7" aria-label="Zanga home">
+            <img src="/images/zanga-logo.svg" alt="Zanga" className="w-[56px]" />
+          </Link>
+
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 font-MonaSans mb-2">
+            {title}
+          </h1>
+          {subtitle ? (
+            <p className="text-gray-500 font-Montserrat mb-8 leading-relaxed">{subtitle}</p>
+          ) : (
+            <div className="mb-8" />
+          )}
+
           {children}
+
+          {footer ? (
+            <div className="text-sm text-gray-500 font-Montserrat mt-8">{footer}</div>
+          ) : null}
         </div>
-        {footer ? <div className="text-center text-sm text-gray-500 font-Montserrat mt-6">{footer}</div> : null}
       </div>
-    </section>
+
+      {/* Right: brand panel */}
+      <PartnerAuthPanel />
+    </div>
   )
 }

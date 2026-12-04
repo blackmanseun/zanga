@@ -38,6 +38,27 @@ export default buildConfig({
     theme: 'light',
     meta: {
       titleSuffix: '- Zanga CMS',
+      icons: [{ rel: 'icon', type: 'image/png', url: '/images/zanga-logo.png' }],
+    },
+    components: {
+      graphics: {
+        Logo: '@/components/admin/Logo#Logo',
+        Icon: '@/components/admin/Icon#Icon',
+      },
+      afterNavLinks: ['@/components/admin/NavLinks#NavLinks'],
+      beforeDashboard: ['@/components/admin/DashboardCards#DashboardCards'],
+      beforeLogin: ['@/components/admin/LoginHeading#LoginHeading'],
+      providers: ['@/components/admin/AuthChrome#AuthChrome'],
+      views: {
+        partnerApprovals: {
+          Component: '@/components/admin/PartnerApprovals#PartnerApprovals',
+          path: '/partner-approvals',
+        },
+        catalogue: {
+          Component: '@/components/admin/Catalogue#Catalogue',
+          path: '/catalogue',
+        },
+      },
     },
   },
 

@@ -4,6 +4,7 @@ import React from 'react'
 import config from '@payload-config'
 import { importMap } from './importMap.js'
 import '@payloadcms/next/css'
+import '@/styles/admin.css'
 
 const serverFunction: ServerFunctionClient = async function (args) {
   'use server'

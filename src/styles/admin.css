@@ -1,0 +1,728 @@
+/*
+ * Zanga admin theming (Option A).
+ * Loaded only on /admin routes via the admin layout.
+ *
+ * Keeps Payload's semantic colours intact (errors red, success green) and
+ * layers the Zanga olive accent onto the interactive surfaces an admin touches
+ * most: primary action buttons, checked controls, and focus/active states.
+ * Targets Payload v3 (@payloadcms/ui) class names; see payload.config.ts for
+ * the logo/icon/favicon branding.
+ */
+
+:root {
+  --zanga-olive: #a3a748;
+  --zanga-olive-dark: #6a6d2f;
+}
+
+/* Admin nav logo (top-left). Payload caps its .step-nav__home wrapper at
+   18×18px inside @layer payload-default; these UNLAYERED rules win over that,
+   letting the wrapper grow to fit a readable Zanga wordmark. */
+.step-nav__home {
+  width: auto !important;
+  height: auto !important;
+}
+.zanga-nav-logo {
+  display: block;
+  height: 42px;
+  width: auto;
+}
+
+/* Hide Payload's modular-dashboard "Dashboard ▾" control from the nav — its
+   only options are "Edit Dashboard" and "Reset Layout". It renders only on the
+   dashboard. The first rule removes the dropdown; the second removes the now-
+   orphaned "/" breadcrumb separator (and empty crumb) left beside the logo on
+   the dashboard — scoped with :has() so other pages keep their separators. */
+.dashboard-breadcrumb-select {
+  display: none !important;
+}
+.step-nav:has(.dashboard-breadcrumb-select) > span {
+  display: none;
+}
+
+/* Primary action buttons: Save, Create new, Publish, etc.
+   .btn--style-primary drives its colours from these custom props. */
+.btn--style-primary {
+  --bg-color: var(--zanga-olive);
+  --hover-bg: var(--zanga-olive-dark);
+  --box-shadow: none;
+  --color: #fff;
+  --hover-color: #fff;
+}
+
+/* Keep the disabled state neutral (Payload greys it via its own rule). */
+
+/* Text / link buttons and inline anchors inside forms pick up the accent. */
+.btn--style-none:not(.btn--icon-style-without-border),
+.doc-controls__value-wrap a,
+.field-type a {
+  color: var(--zanga-olive-dark);
+}
+
+/* Checked checkboxes & radios. */
+.checkbox-input__input input:checked + .checkbox-input__icon,
+.checkbox-input--checked .checkbox-input__icon {
+  background: var(--zanga-olive);
+  border-color: var(--zanga-olive);
+}
+
+/* Focused inputs, textareas, selects and date pickers. */
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type .rs__control--is-focused,
+.field-type .date-time-picker input:focus {
+  border-color: var(--zanga-olive) !important;
+  box-shadow: 0 0 0 1px var(--zanga-olive);
+}
+
+/* Active left-nav link. */
+.nav .nav__link.active,
+.nav .nav__link[aria-current='page'] {
+  color: var(--zanga-olive-dark);
+}
+
+/* Top loading bar. */
+.loading-overlay__bar,
+.step-nav__loader {
+  background: var(--zanga-olive);
+}
+
+/* ---- Dashboard summary cards (beforeDashboard) ---- */
+.zanga-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--base);
+  margin-top: calc(var(--base) * 1.5);
+  margin-bottom: calc(var(--base) * 1.5);
+}
+
+.zanga-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) / 4);
+  padding: calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.zanga-card:hover {
+  border-color: var(--zanga-olive);
+  transform: translateY(-2px);
+}
+
+.zanga-card__count {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--theme-elevation-800);
+}
+
+.zanga-card__label {
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-500);
+}
+
+.zanga-card--highlight {
+  border-color: var(--zanga-olive);
+  background: color-mix(in srgb, var(--zanga-olive) 10%, var(--theme-elevation-0));
+}
+
+.zanga-card--highlight .zanga-card__count {
+  color: var(--zanga-olive-dark);
+}
+
+/* ---- Split-screen auth ----
+   Applies to EVERY admin auth screen (login, forgot, reset, create-first-user,
+   verify, unauthorized, logout) — all of which use Payload's `.template-minimal`.
+   The brand panel is rendered globally via an admin provider; both the panel and
+   this split layout are gated on the presence of `.template-minimal`, so the
+   authenticated admin (which uses `.template-default`) is unaffected. */
+
+/* Left column: the form occupies the left half, vertically centred, padded. */
+body:has(.template-minimal) .template-minimal {
+  width: 50vw;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(2rem, 5vw, 5rem);
+  justify-content: flex-start;
+  align-items: center;
+}
+
+body:has(.template-minimal) .template-minimal__wrap {
+  text-align: left;
+}
+
+body:has(.template-minimal) .login__brand {
+  justify-content: flex-start;
+  margin-bottom: calc(var(--base) * 1.5);
+}
+
+.zanga-login-heading {
+  margin-bottom: var(--base);
+}
+
+.zanga-login-heading h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+}
+
+.zanga-login-heading p {
+  margin: 0;
+  color: var(--theme-elevation-500);
+}
+
+/* Right column: brand/photo panel with the testimonial overlay. Rendered on
+   every admin page by the provider, but hidden unless an auth screen is showing. */
+.zanga-login-panel {
+  display: none;
+}
+
+body:has(.template-minimal) .zanga-login-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50vw;
+  height: 100vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background-color: var(--zanga-olive);
+  background-image: linear-gradient(135deg, var(--zanga-olive) 0%, #1a1a2e 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.zanga-login-panel__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(26, 26, 46, 0.15) 0%, rgba(26, 26, 46, 0.78) 100%);
+}
+
+.zanga-login-panel__content {
+  position: relative;
+  width: 100%;
+  padding: clamp(2rem, 4vw, 4rem);
+  color: #fff;
+}
+
+.zanga-login-panel__quote {
+  margin: 0;
+  max-width: 42rem;
+  animation: zanga-quote-in 0.5s ease;
+}
+
+@keyframes zanga-quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.zanga-login-panel__mark {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4rem;
+  line-height: 0.5;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.zanga-login-panel__quote blockquote {
+  margin: 1.25rem 0 1.75rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.45rem);
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.zanga-login-panel__quote figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.zanga-login-panel__name {
+  font-weight: 700;
+}
+
+.zanga-login-panel__role {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Carousel controls: dots (left) + prev/next arrows (right). */
+.zanga-login-panel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  max-width: 42rem;
+}
+
+.zanga-login-panel__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.zanga-login-panel__dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.zanga-login-panel__dots button[aria-current="true"] {
+  width: 22px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.zanga-login-panel__arrows {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.zanga-login-panel__arrows button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.zanga-login-panel__arrows button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Stack on narrow screens: hide the panel, form goes full-width. */
+@media (max-width: 900px) {
+  body:has(.template-minimal) .zanga-login-panel {
+    display: none;
+  }
+  body:has(.template-minimal) .template-minimal {
+    width: 100%;
+  }
+}
+
+/* =====================================================================
+   Partner approvals view — polished table (search, filters, checkboxes,
+   pills, row actions, bulk bar, pagination). Olive-branded.
+   ===================================================================== */
+.zanga-approvals {
+  margin-top: var(--base);
+}
+
+/* Shared button styles for the view. */
+.zanga-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--style-radius-s);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.zanga-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.zanga-btn--primary {
+  background: var(--zanga-olive);
+  color: #fff;
+}
+.zanga-btn--primary:not(:disabled):hover {
+  background: var(--zanga-olive-dark);
+}
+.zanga-btn--ghost {
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-700);
+  border-color: var(--theme-elevation-200);
+}
+.zanga-btn--ghost:not(:disabled):hover {
+  border-color: var(--zanga-olive);
+  color: var(--zanga-olive-dark);
+}
+
+/* Toolbar: search + actions. */
+.zanga-approvals__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.zanga-approvals__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 260px;
+  max-width: 420px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-400);
+}
+.zanga-approvals__search:focus-within {
+  border-color: var(--zanga-olive);
+}
+.zanga-approvals__search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.65rem 0;
+  font-size: 1rem;
+  color: var(--theme-elevation-800);
+  outline: none;
+}
+.zanga-approvals__toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Filter row. */
+.zanga-approvals__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.zanga-approvals__filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--theme-elevation-500);
+}
+.zanga-approvals__filters select {
+  min-width: 180px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9375rem;
+  color: var(--theme-elevation-800);
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+}
+.zanga-approvals__filters select:focus {
+  border-color: var(--zanga-olive);
+  outline: none;
+}
+.zanga-approvals__count {
+  margin-left: auto;
+  font-size: 0.9375rem;
+  color: var(--theme-elevation-500);
+  align-self: center;
+}
+
+/* Bulk bar. */
+.zanga-approvals__bulk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--style-radius-s);
+  background: color-mix(in srgb, var(--zanga-olive) 12%, var(--theme-elevation-0));
+  border: 1px solid var(--zanga-olive);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--theme-elevation-800);
+}
+.zanga-approvals__bulk-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Table. */
+.zanga-approvals__table-wrap {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  overflow: hidden;
+}
+.zanga-approvals__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.zanga-approvals__table thead th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--theme-elevation-500);
+  background: var(--theme-elevation-50);
+  border-bottom: 1px solid var(--theme-elevation-150);
+  white-space: nowrap;
+}
+.zanga-approvals__table tbody td {
+  padding: 1rem 1rem;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  color: var(--theme-elevation-700);
+  vertical-align: middle;
+}
+.zanga-approvals__table tbody tr:last-child td {
+  border-bottom: none;
+}
+.zanga-approvals__table tbody tr:hover {
+  background: var(--theme-elevation-50);
+}
+.zanga-approvals__table tbody tr.is-selected {
+  background: color-mix(in srgb, var(--zanga-olive) 8%, var(--theme-elevation-0));
+}
+.zanga-approvals__check {
+  width: 1px;
+  white-space: nowrap;
+}
+.zanga-approvals__action-col {
+  text-align: right;
+}
+.zanga-approvals__empty {
+  padding: 2.5rem 1rem !important;
+  text-align: center;
+  color: var(--theme-elevation-500);
+}
+
+/* Partner cell: avatar + name/email. */
+.zanga-approvals__partner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.zanga-approvals__avatar {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--zanga-olive-dark);
+  background: color-mix(in srgb, var(--zanga-olive) 18%, var(--theme-elevation-0));
+}
+.zanga-approvals__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zanga-approvals__name {
+  font-weight: 600;
+  color: var(--theme-elevation-800);
+}
+.zanga-approvals__email {
+  color: var(--theme-elevation-500);
+  font-size: 0.8125rem;
+}
+
+/* Pills. */
+.zanga-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-600);
+  white-space: nowrap;
+}
+.zanga-pill--pending {
+  background: color-mix(in srgb, #d9a300 16%, var(--theme-elevation-0));
+  color: #8a6d00;
+}
+.zanga-pill--pending i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d9a300;
+}
+
+/* Catalogue pills. */
+.zanga-pill--partner {
+  background: color-mix(in srgb, var(--zanga-olive) 16%, var(--theme-elevation-0));
+  color: var(--zanga-olive-dark);
+}
+.zanga-pill--active {
+  background: color-mix(in srgb, #2e9e5b 15%, var(--theme-elevation-0));
+  color: #1f7a44;
+}
+.zanga-pill--hidden {
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-500);
+}
+.zanga-pill--active i,
+.zanga-pill--hidden i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.zanga-pill--active i {
+  background: #2e9e5b;
+}
+.zanga-pill--hidden i {
+  background: var(--theme-elevation-400);
+}
+
+/* Status pill rendered as a clickable toggle button. */
+button.zanga-pill--toggle {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+button.zanga-pill--toggle:hover:not(:disabled) {
+  border-color: currentColor;
+}
+button.zanga-pill--toggle:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.zanga-approvals__actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+/* Pagination. */
+.zanga-approvals__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 1rem;
+}
+.zanga-approvals__pagination button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.6rem;
+  font-size: 0.9375rem;
+  color: var(--theme-elevation-700);
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  cursor: pointer;
+}
+.zanga-approvals__pagination button:hover:not(:disabled) {
+  border-color: var(--zanga-olive);
+}
+.zanga-approvals__pagination button.is-active {
+  background: var(--zanga-olive);
+  border-color: var(--zanga-olive);
+  color: #fff;
+}
+.zanga-approvals__pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.zanga-approvals__gap {
+  padding: 0 0.25rem;
+  color: var(--theme-elevation-400);
+}
+
+/* =====================================================================
+   Built-in collection LIST views (/admin/collections/*) — restyled to
+   match the custom tables: a bordered, rounded table with a header band,
+   row borders + hover (no zebra striping), a pill search box, and olive
+   pagination. These are UNLAYERED rules, so they win over Payload's
+   @layer payload-default. Scoped to .collection-list so document edit
+   views and relationship cells keep Payload's default table styling.
+   ===================================================================== */
+
+/* Search box → bordered pill like the custom views. */
+.collection-list .search-filter__input {
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  background-color: var(--theme-elevation-0);
+  padding-top: calc(var(--base) * 0.45);
+  padding-bottom: calc(var(--base) * 0.45);
+}
+.collection-list .search-filter__input:focus {
+  border-color: var(--zanga-olive);
+}
+.collection-list .search-filter:focus-within svg {
+  color: var(--zanga-olive);
+}
+
+/* Table container. (.table keeps overflow:auto, which clips to the radius.) */
+.collection-list .table {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+}
+
+/* Header band. */
+.collection-list .table thead th {
+  background: var(--theme-elevation-50);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--theme-elevation-500);
+  border-bottom: 1px solid var(--theme-elevation-150);
+  padding-top: calc(var(--base) * 0.6);
+  padding-bottom: calc(var(--base) * 0.6);
+}
+
+/* Cells → middle-aligned; row borders instead of zebra striping. */
+.collection-list .table th,
+.collection-list .table td {
+  vertical-align: middle;
+}
+.collection-list .table tbody tr:nth-child(odd) {
+  background: transparent;
+}
+.collection-list .table tbody tr td {
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+.collection-list .table tbody tr:last-child td {
+  border-bottom: none;
+}
+.collection-list .table tbody tr:hover td {
+  background: var(--theme-elevation-50);
+}
+
+/* Pagination: current page → olive. */
+.paginator__page--is-current {
+  background: var(--zanga-olive);
+  color: #fff;
+}
+/* Per-page: active value → olive. */
+.per-page__button-active {
+  color: var(--zanga-olive-dark);
+}
