@@ -19,10 +19,10 @@ import { readFileSync } from 'node:fs'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { sendActivationEmail } from '../email/partnerEmails'
+import { partnerUrl } from '../lib/siteUrl'
 
 const ACTIVATION_EXPIRATION_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
-const serverURL = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-const activationLink = (token: string) => `${serverURL}/partners/activate/${token}`
+const activationLink = (token: string) => partnerUrl(`/partners/activate/${token}`)
 
 /** Minimal RFC-4180-ish CSV parser: handles quoted fields, embedded commas, and CRLF. */
 function parseCsv(input: string): Record<string, string>[] {

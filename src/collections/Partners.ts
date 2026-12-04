@@ -1,9 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
 import { sendApprovalEmail } from '../email/partnerEmails'
+import { partnerUrl } from '../lib/siteUrl'
 
-const loginUrl = () =>
-  `${(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')}/partners/login`
+const loginUrl = () => partnerUrl('/partners/login')
 
 /**
  * Partner accounts — a SEPARATE auth collection from admin `users`, so partners

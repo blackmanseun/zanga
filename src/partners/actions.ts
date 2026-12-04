@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { HONEYPOT_FIELD } from '@/forms/options'
 import { createOdooLead } from '@/forms/odoo'
 import { sendResetEmail } from '@/email/partnerEmails'
+import { partnerUrl } from '@/lib/siteUrl'
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string }
 
@@ -18,8 +19,7 @@ const text = (formData: FormData, name: string) => {
 const optional = (value: string) => value || undefined
 const isBot = (formData: FormData) => text(formData, HONEYPOT_FIELD) !== ''
 
-const serverURL = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-const resetLink = (token: string) => `${serverURL()}/partners/reset/${token}`
+const resetLink = (token: string) => partnerUrl(`/partners/reset/${token}`)
 
 /**
  * Self-serve partner signup. Always creates the account as `pending` /
