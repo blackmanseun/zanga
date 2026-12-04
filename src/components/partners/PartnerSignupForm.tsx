@@ -36,7 +36,7 @@ export default function PartnerSignupForm() {
         <input id="su-email" name="email" type="email" required autoComplete="email" className={inputClasses} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <PhoneField id="su-phone" name="phone" label="Phone" />
+        <PhoneField id="su-phone" name="phone" label="Phone" defaultCountry="zm" />
         <div>
           <label htmlFor="su-country" className={labelClasses}>Country</label>
           <input id="su-country" name="country" type="text" autoComplete="country-name" className={inputClasses} />
