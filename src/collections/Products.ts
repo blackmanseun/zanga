@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, publicOrPartnerRead } from '../access'
-import { accessLevelOptions, currencyOptions } from './shopFields'
+import { accessLevelOptions, currencyOptions, productCategoryOptions } from './shopFields'
 
 /**
  * Shop products (digital materials). Public products are visible to everyone and
@@ -39,6 +39,15 @@ export const Products: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Partner-only products are invisible to non-partners.',
+      },
+    },
+    {
+      name: 'category',
+      type: 'select',
+      options: productCategoryOptions,
+      admin: {
+        position: 'sidebar',
+        description: 'Used for the shop category filter.',
       },
     },
     {

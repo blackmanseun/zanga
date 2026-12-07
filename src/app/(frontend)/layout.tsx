@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Lora } from 'next/font/google'
 import SiteFrame from '../../components/SiteFrame'
 import ModalProvider from '../../components/modal/ModalProvider'
+import ShopProvider from '../../components/shop/ShopProvider'
 import '../globals.css'
 
 const lora = Lora({ subsets: ['latin'], variable: '--font-lora' })
@@ -18,7 +19,9 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
     <html lang="en" className={lora.variable}>
       <body className="bg-white text-gray-900 antialiased">
         <ModalProvider>
-          <SiteFrame>{children}</SiteFrame>
+          <ShopProvider>
+            <SiteFrame>{children}</SiteFrame>
+          </ShopProvider>
         </ModalProvider>
       </body>
     </html>

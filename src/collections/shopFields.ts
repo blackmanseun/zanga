@@ -16,3 +16,12 @@ export const accessLevelOptions = [
   { label: 'Public', value: 'public' },
   { label: 'Partner only', value: 'partner-only' },
 ]
+
+/** Shop product categories (placeholder set — refine with the client's catalogue). */
+export const productCategoryOptions = [
+  { label: 'Reports & Research', value: 'Reports & Research' },
+  { label: 'Toolkits', value: 'Toolkits' },
+  { label: 'Templates', value: 'Templates' },
+  { label: 'Guides & Playbooks', value: 'Guides & Playbooks' },
+  { label: 'Assessments', value: 'Assessments' },
+]

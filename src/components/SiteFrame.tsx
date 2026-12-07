@@ -6,6 +6,7 @@ import Header from './Header'
 import Footer from './Footer'
 import ScrollToTop from './ui/ScrollToTop'
 import LiveChat from './LiveChat'
+import CartDrawer from './shop/CartDrawer'
 
 /**
  * Wraps the frontend page content with the site chrome (Header, Footer, etc.),
@@ -32,6 +33,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
       <Header />
       <main>{children}</main>
       <Footer />
+      <CartDrawer />
       <ScrollToTop />
       <LiveChat />
     </>

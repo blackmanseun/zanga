@@ -453,6 +453,10 @@ export interface Product {
    */
   accessLevel: 'public' | 'partner-only';
   /**
+   * Used for the shop category filter.
+   */
+  category?: ('Reports & Research' | 'Toolkits' | 'Templates' | 'Guides & Playbooks' | 'Assessments') | null;
+  /**
    * One row per currency. One currency is charged per order.
    */
   prices: {
@@ -850,6 +854,7 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   accessLevel?: T;
+  category?: T;
   prices?:
     | T
     | {

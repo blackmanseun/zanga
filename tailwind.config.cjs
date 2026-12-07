@@ -9,7 +9,7 @@ module.exports = {
         primary: '#1A1A2E',
         secondary: '#16213E',
         accent: '#0F3460',
-        highlight: '#E94560',
+        highlight: '#c55e36',
         olive: '#a3a748',
         'olive-dark': '#6a6d2f',
         terracotta: '#c55e36',
