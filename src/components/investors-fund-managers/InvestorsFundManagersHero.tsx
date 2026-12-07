@@ -1,7 +1,6 @@
 import React from 'react'
 import OpenModalButton from '@/components/modal/OpenModalButton'
 import InvestorsFundManagersHeroGrid from '@/components/investors-fund-managers/InvestorsFundManagersHeroGrid'
-import OpenNavMenuButton from '@/components/ui/OpenNavMenuButton'
 
 export default function InvestorsFundManagersHero() {
     return (
@@ -32,12 +31,14 @@ export default function InvestorsFundManagersHero() {
                         >
                             Book a Demo
                         </OpenModalButton>
-                        <OpenNavMenuButton
-                            menu="Solutions"
-                            className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px]  hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
+                        <a
+                            href="https://zangametrics.scoreapp.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px] hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
                         >
-                            Explore Zanga Solutions
-                        </OpenNavMenuButton>
+                            Take a Free Assessment
+                        </a>
                     </div>
                 </div>
 

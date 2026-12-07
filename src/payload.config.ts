@@ -20,6 +20,7 @@ import { Products } from './collections/Products'
 import { ProtectedMedia } from './collections/ProtectedMedia'
 import { ReportRequests } from './collections/ReportRequests'
 import { Resources } from './collections/Resources'
+import { ScorecardResults } from './collections/ScorecardResults'
 import { TeamMembers } from './collections/TeamMembers'
 import { Users } from './collections/Users'
 
@@ -110,6 +111,7 @@ export default buildConfig({
     PartnerApplications,
     ContactEnquiries,
     ReportRequests,
+    ScorecardResults,
     Partners,
     Resources,
     Products,

@@ -24,14 +24,14 @@ export default function PublicSectorInstitutionsCta() {
                                     <OpenModalButton modal="book-a-demo" className="bg-olive text-white px-8 py-3 rounded-full font-semibold text-sm hover:bg-olive/90 transition-colors font-Montserrat text-center">
                                         Book a Demo
                                     </OpenModalButton>
-                                    {/* Greyed out until the free assessment is ready. */}
-                                    <span
-                                        aria-disabled="true"
-                                        title="Coming soon"
-                                        className="border border-white text-white px-8 py-3 rounded-full font-semibold text-sm font-Montserrat text-center opacity-50 cursor-not-allowed"
+                                    <a
+                                        href="https://zangametrics.scoreapp.com/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="border border-white text-white px-8 py-3 rounded-full font-semibold text-sm font-Montserrat text-center hover:bg-white/10 transition-colors"
                                     >
                                         Take a Free Assessment
-                                    </span>
+                                    </a>
                                 </div>
                                 <p className="text-white/40 font-Montserrat text-sm">
                                     Prefer to talk it through first?{' '}

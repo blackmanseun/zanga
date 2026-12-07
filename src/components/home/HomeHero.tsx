@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Reveal from '@/components/ui/Reveal'
 import OpenModalButton from '@/components/modal/OpenModalButton'
-import { openNavMenu } from '@/components/Header'
 
 const flipImages = ['https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/100', 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/103', 'https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/102']
 const FLIP_INTERVAL_MS = 5000
@@ -100,14 +99,14 @@ export default function HomeHero() {
             >
               Book a Demo
             </OpenModalButton>
-            <button
-              type="button"
-              onClick={() => openNavMenu('Solutions')}
-              aria-haspopup="menu"
-              className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px]  hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
+            <a
+              href="https://zangametrics.scoreapp.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px] hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
             >
-              Explore Zanga Solutions
-            </button>
+              Take a Free Assessment
+            </a>
           </div>
         </Reveal>
 

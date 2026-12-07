@@ -75,6 +75,7 @@ export interface Config {
     'partner-applications': PartnerApplication;
     'contact-enquiries': ContactEnquiry;
     'report-requests': ReportRequest;
+    'scorecard-results': ScorecardResult;
     partners: Partner;
     resources: Resource;
     products: Product;
@@ -97,6 +98,7 @@ export interface Config {
     'partner-applications': PartnerApplicationsSelect<false> | PartnerApplicationsSelect<true>;
     'contact-enquiries': ContactEnquiriesSelect<false> | ContactEnquiriesSelect<true>;
     'report-requests': ReportRequestsSelect<false> | ReportRequestsSelect<true>;
+    'scorecard-results': ScorecardResultsSelect<false> | ScorecardResultsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
@@ -342,6 +344,58 @@ export interface ReportRequest {
   email: string;
   report: string;
   status: 'pending' | 'sent';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scorecard-results".
+ */
+export interface ScorecardResult {
+  id: string;
+  /**
+   * Unique id from ScoreApp; used to dedupe retries and events.
+   */
+  scoreappResultId: string;
+  name?: string | null;
+  email?: string | null;
+  contactName?: string | null;
+  organisation?: string | null;
+  tier?: ('Hot' | 'Warm' | 'Nurture') | null;
+  stage?: string | null;
+  scorePercent?: number | null;
+  weakestPillar?: string | null;
+  moment?: string | null;
+  /**
+   * True once the scored payload has arrived.
+   */
+  complete?: boolean | null;
+  event?: string | null;
+  /**
+   * The Odoo tags derived for this result.
+   */
+  tags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The full webhook payload, kept for reference.
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'new' | 'contacted' | 'closed';
   updatedAt: string;
   createdAt: string;
 }
@@ -615,6 +669,10 @@ export interface PayloadLockedDocument {
         value: string | ReportRequest;
       } | null)
     | ({
+        relationTo: 'scorecard-results';
+        value: string | ScorecardResult;
+      } | null)
+    | ({
         relationTo: 'partners';
         value: string | Partner;
       } | null)
@@ -798,6 +856,29 @@ export interface ContactEnquiriesSelect<T extends boolean = true> {
 export interface ReportRequestsSelect<T extends boolean = true> {
   email?: T;
   report?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scorecard-results_select".
+ */
+export interface ScorecardResultsSelect<T extends boolean = true> {
+  scoreappResultId?: T;
+  name?: T;
+  email?: T;
+  contactName?: T;
+  organisation?: T;
+  tier?: T;
+  stage?: T;
+  scorePercent?: T;
+  weakestPillar?: T;
+  moment?: T;
+  complete?: T;
+  event?: T;
+  tags?: T;
+  raw?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;

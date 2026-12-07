@@ -1,5 +1,4 @@
 import React from 'react'
-import Link from 'next/link'
 import DevelopStrongerLeadersHeroGrid from '@/components/develop-stronger-leaders/DevelopStrongerLeadersHeroGrid'
 import SolutionsLogoMarquee from '@/components/solutions/SolutionsLogoMarquee'
 import OpenModalButton from '@/components/modal/OpenModalButton'
@@ -32,12 +31,14 @@ export default function DevelopStrongerLeadersHero() {
                         >
                             Request a Demo
                         </OpenModalButton>
-                        <Link
-                            href="/assessments/leadership-assessments"
-                            className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px]  hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
+                        <a
+                            href="https://zangametrics.scoreapp.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px] hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
                         >
-                            Explore Leadership Assessments
-                        </Link>
+                            Take a Free Assessment
+                        </a>
                     </div>
                 </div>
 
