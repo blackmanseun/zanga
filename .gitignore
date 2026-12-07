@@ -30,3 +30,6 @@ yarn-error.log*
 
 # IDE
 .idea
+
+# Local-disk store for protected-media (dev only; R2 in prod)
+.protected-uploads/

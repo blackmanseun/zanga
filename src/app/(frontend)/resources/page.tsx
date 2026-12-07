@@ -1,92 +1,86 @@
 import React from 'react'
 import Link from 'next/link'
+import { headers as nextHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 import BoldZanga from '@/components/ui/BoldZanga'
 
-const resourceTypes = [
-  { label: 'All Resources', count: 24 },
-  { label: 'Whitepapers', count: 7 },
-  { label: 'Case Studies', count: 6 },
-  { label: 'Toolkits', count: 5 },
-  { label: 'Webinars', count: 4 },
-  { label: 'Templates', count: 2 },
-]
+export const metadata = { title: 'Resources — Zanga' }
+// Reads the signed-in user (to reveal partner-only resources), so never cache.
+export const dynamic = 'force-dynamic'
 
-const resources = [
-  {
-    type: 'Whitepaper',
-    icon: '📄',
-    title: 'The State of Executive Coaching in Africa 2025',
-    description:
-      "A deep dive into how African organisations are investing in coaching and the outcomes they're achieving.",
-    tags: ['Research', 'Executive Coaching', 'Africa'],
-    downloadLabel: 'Download PDF',
-  },
-  {
-    type: 'Case Study',
-    icon: '📁',
-    title: 'From Silos to Synergy: Team Coaching at Scale in a Pan-African Bank',
-    description:
-      'How a top-tier African bank used team coaching to break down organisational silos and improve cross-functional collaboration.',
-    tags: ['Financial Services', 'Team Coaching', 'Case Study'],
-    downloadLabel: 'Read Case Study',
-  },
-  {
-    type: 'Toolkit',
-    icon: '🛠️',
-    title: "The Leader's Reflection Toolkit",
-    description:
-      'A practical workbook for leaders to assess their strengths, identify blind spots, and create a personal development plan.',
-    tags: ['Self-Development', 'Templates', 'Toolkit'],
-    downloadLabel: 'Download Toolkit',
-  },
-  {
-    type: 'Webinar',
-    icon: '🎥',
-    title: "Leading Through Disruption: Lessons from Africa's Top CEOs",
-    description:
-      'A recorded panel discussion with three CEOs on navigating uncertainty, building resilience, and staying strategically focused.',
-    tags: ['Leadership', 'CEO Insights', 'Webinar'],
-    downloadLabel: 'Watch Recording',
-  },
-  {
-    type: 'Whitepaper',
-    icon: '📄',
-    title: 'The ROI of Leadership Coaching: A Framework for CHROs',
-    description:
-      'A practical guide to measuring and presenting the return on investment of coaching programmes to your board and executive committee.',
-    tags: ['HR', 'ROI', 'Measurement'],
-    downloadLabel: 'Download PDF',
-  },
-  {
-    type: 'Case Study',
-    icon: '📁',
-    title: 'How a Lagos HealthTech Company Built a Leadership Pipeline in 18 Months',
-    description:
-      "The story of how one fast-growing health technology firm used Zanga's Emerging Leaders Programme to build bench strength.",
-    tags: ['Healthcare', 'Emerging Leaders', 'Case Study'],
-    downloadLabel: 'Read Case Study',
-  },
-  {
-    type: 'Toolkit',
-    icon: '🛠️',
-    title: 'Succession Planning Playbook for African Organisations',
-    description:
-      'Step-by-step guidance for building a succession pipeline that works within African talent markets and cultural contexts.',
-    tags: ['Succession', 'HR Strategy', 'Toolkit'],
-    downloadLabel: 'Download Playbook',
-  },
-  {
-    type: 'Webinar',
-    icon: '🎥',
-    title: 'Psychological Safety in African Workplaces: A Practical Guide',
-    description:
-      'A recorded session exploring how to create psychologically safe environments that respect African cultural norms while improving performance.',
-    tags: ['Culture', 'Performance', 'Webinar'],
-    downloadLabel: 'Watch Recording',
-  },
-]
+type ResourceDoc = {
+  id: string
+  title: string
+  description?: string | null
+  accessLevel?: 'public' | 'partner-only' | string
+  category?: string | null
+  publishedAt?: string | null
+  file?: unknown
+}
 
-export default function ResourcesPage() {
+const iconFor = (category?: string | null) => {
+  const c = (category || '').toLowerCase()
+  if (/toolkit|template|playbook|workbook/.test(c)) return '🛠️'
+  if (/webinar|video|recording/.test(c)) return '🎥'
+  if (/case study|case-study/.test(c)) return '📁'
+  if (/report|data/.test(c)) return '📊'
+  return '📄'
+}
+
+const formatDate = (value?: string | null) => {
+  if (!value) return null
+  try {
+    return new Date(value).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  } catch {
+    return null
+  }
+}
+
+export default async function ResourcesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>
+}) {
+  const { category: activeCategory } = await searchParams
+
+  const payload = await getPayload({ config })
+  const { user } = await payload.auth({ headers: await nextHeaders() })
+
+  // Access control does the gating: public resources for everyone, partner-only
+  // ones only for approved partners / admins (never returned to anyone else).
+  const result = await payload
+    .find({
+      collection: 'resources',
+      overrideAccess: false,
+      user,
+      depth: 1,
+      limit: 200,
+      sort: '-createdAt',
+    })
+    .catch(() => ({ docs: [] as unknown[] }))
+
+  const all = (result.docs as unknown[] as ResourceDoc[]).map((r) => ({
+    ...r,
+    id: String(r.id),
+  }))
+
+  // Category chips with counts, derived from what this viewer can actually see.
+  const counts = new Map<string, number>()
+  for (const r of all) {
+    const c = (r.category || '').trim()
+    if (c) counts.set(c, (counts.get(c) || 0) + 1)
+  }
+  const categories = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+
+  const visible = activeCategory
+    ? all.filter((r) => (r.category || '').trim() === activeCategory)
+    : all
+
   return (
     <>
       {/* Hero */}
@@ -99,76 +93,110 @@ export default function ResourcesPage() {
             Tools and knowledge for African leaders
           </h1>
           <p className="text-gray-300 text-lg max-w-2xl font-Montserrat leading-relaxed">
-            Download whitepapers, case studies, toolkits, and more — all free for leaders and HR
+            Download whitepapers, case studies, toolkits, and more — free for leaders and HR
             professionals committed to building stronger organisations.
           </p>
         </div>
       </section>
 
-      {/* Resource Type Filter */}
-      <section className="border-b border-gray-200 bg-white sticky top-16 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-6 overflow-x-auto py-4">
-            {resourceTypes.map((rt, i) => (
-              <button
-                key={rt.label}
+      {/* Category filter */}
+      {categories.length > 0 && (
+        <section className="border-b border-gray-200 bg-white sticky top-16 z-40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex gap-6 overflow-x-auto py-4">
+              <Link
+                href="/resources"
                 className={`whitespace-nowrap text-sm font-semibold pb-1 border-b-2 font-Montserrat transition-colors flex items-center gap-1.5 ${
-                  i === 0
+                  !activeCategory
                     ? 'border-highlight text-highlight'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
-                {rt.label}
+                All Resources
                 <span className="text-xs font-normal bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">
-                  {rt.count}
+                  {all.length}
                 </span>
-              </button>
-            ))}
+              </Link>
+              {categories.map(([cat, count]) => (
+                <Link
+                  key={cat}
+                  href={`/resources?category=${encodeURIComponent(cat)}`}
+                  className={`whitespace-nowrap text-sm font-semibold pb-1 border-b-2 font-Montserrat transition-colors flex items-center gap-1.5 ${
+                    activeCategory === cat
+                      ? 'border-highlight text-highlight'
+                      : 'border-transparent text-gray-500 hover:text-gray-900'
+                  }`}
+                >
+                  {cat}
+                  <span className="text-xs font-normal bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">
+                    {count}
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Resources Grid */}
+      {/* Resources grid */}
       <section className="py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {resources.map((r) => (
-              <div
-                key={r.title}
-                className="flex gap-5 p-7 bg-gray-50 rounded-xl border border-gray-100 hover:shadow-md transition-shadow"
-              >
-                <div className="text-4xl shrink-0">{r.icon}</div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-highlight text-xs font-semibold uppercase tracking-wider font-Montserrat">
-                      {r.type}
-                    </span>
+          {visible.length === 0 ? (
+            <div className="text-center py-20">
+              <p className="text-gray-500 font-Montserrat">
+                No resources are available{activeCategory ? ' in this category' : ''} yet. Please
+                check back soon.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+              {visible.map((r) => {
+                const date = formatDate(r.publishedAt)
+                const isPartnerOnly = r.accessLevel === 'partner-only'
+                return (
+                  <div
+                    key={r.id}
+                    className="flex gap-5 p-7 bg-gray-50 rounded-xl border border-gray-100 hover:shadow-md transition-shadow"
+                  >
+                    <div className="text-4xl shrink-0">{iconFor(r.category)}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        {r.category ? (
+                          <span className="text-highlight text-xs font-semibold uppercase tracking-wider font-Montserrat">
+                            {r.category}
+                          </span>
+                        ) : null}
+                        {isPartnerOnly ? (
+                          <span className="bg-olive/15 text-olive-dark text-xs font-semibold px-2 py-0.5 rounded-full font-Montserrat">
+                            Partner only
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="text-gray-900 font-bold mb-2 font-MonaSans leading-snug">
+                        {r.title}
+                      </h3>
+                      {r.description ? (
+                        <p className="text-gray-500 text-sm leading-relaxed mb-4 font-Montserrat">
+                          <BoldZanga text={r.description} />
+                        </p>
+                      ) : null}
+                      <div className="flex items-center justify-between gap-3">
+                        <a
+                          href={`/resources/${r.id}/download`}
+                          className="text-highlight text-sm font-semibold hover:underline font-Montserrat"
+                        >
+                          Download →
+                        </a>
+                        {date ? (
+                          <span className="text-gray-400 text-xs font-Montserrat">{date}</span>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-gray-900 font-bold mb-2 font-MonaSans leading-snug">{r.title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed mb-4 font-Montserrat"><BoldZanga text={r.description}/></p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {r.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="bg-white border border-gray-200 text-gray-500 text-xs px-3 py-1 rounded-full font-Montserrat"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <button className="text-highlight text-sm font-semibold hover:underline font-Montserrat">
-                    {r.downloadLabel} →
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-10">
-            <button className="border border-gray-300 text-gray-700 px-8 py-3 rounded-md font-semibold text-sm hover:border-gray-900 transition-colors font-Montserrat">
-              Load More Resources
-            </button>
-          </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -182,7 +210,8 @@ export default function ResourcesPage() {
             Talk to a <strong>Zanga</strong> Advisor
           </h2>
           <p className="text-gray-400 mb-8 font-Montserrat">
-            Our team can point you to the right resources or create bespoke content for your organisation's specific needs.
+            Our team can point you to the right resources or create bespoke content for your
+            organisation's specific needs.
           </p>
           <Link
             href="/contact"

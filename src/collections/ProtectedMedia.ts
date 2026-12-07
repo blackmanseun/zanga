@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin } from '../access'
+import { PROTECTED_MEDIA_DIR } from '../lib/protectedMedia'
 
 /**
  * Private files for gated resources and shop products. These are NEVER served
@@ -25,7 +26,10 @@ export const ProtectedMedia: CollectionConfig = {
     delete: isAdmin,
   },
   upload: {
-    // Default (local) storage until R2 credentials are wired in.
+    // Local-disk storage until R2 credentials are wired in. When R2_* env vars
+    // are present, the S3 storage adapter (payload.config.ts) overrides this and
+    // stores files in R2 instead. This dir is gitignored.
+    staticDir: PROTECTED_MEDIA_DIR,
   },
   fields: [
     {

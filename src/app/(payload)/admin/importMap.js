@@ -28,6 +28,7 @@ import { DashboardCards as DashboardCards_9c21098ac352369d0e38dea76aeb29ce } fro
 import { LoginHeading as LoginHeading_15c8d6a7796d3d55d17110b644a7c95b } from '@/components/admin/LoginHeading'
 import { AuthChrome as AuthChrome_94e6c1ab63ca0840c4aecac7ede6b0af } from '@/components/admin/AuthChrome'
 import { CloudinaryClientUploadHandler as CloudinaryClientUploadHandler_d082512b0d29edcf3859a7c92c33e4db } from '@jhb.software/payload-cloudinary-plugin/client'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { PartnerApprovals as PartnerApprovals_191923ab245e2e8ef1928923444ca693 } from '@/components/admin/PartnerApprovals'
 import { Catalogue as Catalogue_fb8c1a628fb4813956918096a5655cfc } from '@/components/admin/Catalogue'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -64,6 +65,7 @@ export const importMap = {
   "@/components/admin/LoginHeading#LoginHeading": LoginHeading_15c8d6a7796d3d55d17110b644a7c95b,
   "@/components/admin/AuthChrome#AuthChrome": AuthChrome_94e6c1ab63ca0840c4aecac7ede6b0af,
   "@jhb.software/payload-cloudinary-plugin/client#CloudinaryClientUploadHandler": CloudinaryClientUploadHandler_d082512b0d29edcf3859a7c92c33e4db,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "@/components/admin/PartnerApprovals#PartnerApprovals": PartnerApprovals_191923ab245e2e8ef1928923444ca693,
   "@/components/admin/Catalogue#Catalogue": Catalogue_fb8c1a628fb4813956918096a5655cfc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

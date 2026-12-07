@@ -1,9 +1,12 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
+import type { Plugin } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { payloadCloudinaryPlugin } from '@jhb.software/payload-cloudinary-plugin'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { isR2Configured, r2Endpoint, R2_BUCKET } from './lib/r2'
 import { Authors } from './collections/Authors'
 import { Categories } from './collections/Categories'
 import { ContactEnquiries } from './collections/ContactEnquiries'
@@ -29,6 +32,43 @@ const allowedOrigins = [
   serverURL,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
 ].filter(Boolean) as string[]
+
+// Base plugins; the R2 storage adapter is added only when R2 is configured,
+// otherwise protected-media stays on local-disk storage (dev fallback).
+const plugins: Plugin[] = [
+  payloadCloudinaryPlugin({
+    collections: {
+      media: true,
+    },
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+    credentials: {
+      apiKey: process.env.CLOUDINARY_API_KEY!,
+      apiSecret: process.env.CLOUDINARY_API_SECRET!,
+    },
+    folder: 'zanga-media',
+    useFilename: true,
+  }),
+]
+
+if (isR2Configured()) {
+  plugins.push(
+    s3Storage({
+      collections: {
+        'protected-media': true,
+      },
+      bucket: R2_BUCKET,
+      config: {
+        region: 'auto',
+        endpoint: r2Endpoint(),
+        credentials: {
+          accessKeyId: process.env.R2_ACCESS_KEY_ID as string,
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY as string,
+        },
+        forcePathStyle: true,
+      },
+    }),
+  )
+}
 
 export default buildConfig({
   serverURL,
@@ -82,20 +122,7 @@ export default buildConfig({
 
   editor: lexicalEditor({}),
 
-  plugins: [
-    payloadCloudinaryPlugin({
-      collections: {
-        media: true,
-      },
-      cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
-      credentials: {
-        apiKey: process.env.CLOUDINARY_API_KEY!,
-        apiSecret: process.env.CLOUDINARY_API_SECRET!,
-      },
-      folder: 'zanga-media',
-      useFilename: true,
-    }),
-  ],
+  plugins,
 
   secret: process.env.PAYLOAD_SECRET || '',
 
