@@ -9,10 +9,10 @@ export default function PartnerPasswordForm() {
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
-  const [fields, setFields] = useState({ currentPassword: '', password: '', confirmPassword: '' })
+  const [fields, setFields] = useState({ password: '', confirmPassword: '' })
 
   function reset() {
-    setFields({ currentPassword: '', password: '', confirmPassword: '' })
+    setFields({ password: '', confirmPassword: '' })
   }
 
   function cancel() {
@@ -35,7 +35,6 @@ export default function PartnerPasswordForm() {
     setSaving(true)
     try {
       const fd = new FormData()
-      fd.set('currentPassword', fields.currentPassword)
       fd.set('password', fields.password)
       fd.set('confirmPassword', fields.confirmPassword)
       const result = await changePartnerPassword(fd)
@@ -86,20 +85,6 @@ export default function PartnerPasswordForm() {
 
       {open && (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
-            <label htmlFor="currentPassword" className="mb-1.5 block font-Montserrat text-sm font-semibold text-gray-600">
-              Current password
-            </label>
-            <input
-              id="currentPassword"
-              type="password"
-              autoComplete="current-password"
-              value={fields.currentPassword}
-              onChange={(e) => setFields((f) => ({ ...f, currentPassword: e.target.value }))}
-              className={inputClass}
-              required
-            />
-          </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="newPassword" className="mb-1.5 block font-Montserrat text-sm font-semibold text-gray-600">

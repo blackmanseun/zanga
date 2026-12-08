@@ -288,37 +288,24 @@ export async function updatePartnerAvatar(formData: FormData): Promise<AvatarRes
 }
 
 /**
- * Change the signed-in partner's password in place (they're already logged in,
- * so no email round-trip). The current password is verified first; a correct
- * one proceeds, a wrong one is reported without revealing anything else.
+ * Change the signed-in partner's password in place. The partner is already
+ * authenticated (an active session is required below), so we don't ask for the
+ * current password — they set a new one directly.
  */
 export async function changePartnerPassword(formData: FormData): Promise<AuthResult> {
-  const current = text(formData, 'currentPassword')
   const password = text(formData, 'password')
   const confirm = text(formData, 'confirmPassword')
 
-  if (!current) return { ok: false, error: 'Please enter your current password.' }
   if (password.length < MIN_PASSWORD) {
     return { ok: false, error: `New password must be at least ${MIN_PASSWORD} characters.` }
   }
   if (password !== confirm) return { ok: false, error: 'The two new passwords do not match.' }
-  if (password === current) {
-    return { ok: false, error: 'Your new password must be different from your current one.' }
-  }
 
   try {
     const payload = await getPayload({ config })
     const { user } = await payload.auth({ headers: await nextHeaders() })
     if (!user || user.collection !== 'partners') {
       return { ok: false, error: 'Please sign in again to change your password.' }
-    }
-    const email = (user as { email: string }).email
-
-    // Verify the current password by attempting a login with it.
-    try {
-      await payload.login({ collection: 'partners', data: { email, password: current } })
-    } catch {
-      return { ok: false, error: 'Your current password is incorrect.' }
     }
 
     await payload.update({
