@@ -419,10 +419,26 @@ export interface Partner {
    */
   photoUrl?: string | null;
   /**
+   * A Group manages coaches and has a logo. A coach is an Individual linked to a Group.
+   */
+  accountType: 'individual' | 'group';
+  /**
+   * The group / organisation name. First/last name is the contact person.
+   */
+  organisationName?: string | null;
+  /**
+   * For a coach: the Group this individual belongs to.
+   */
+  group?: (string | null) | Partner;
+  /**
+   * Cloudinary URL of the Group logo (set on the group dashboard).
+   */
+  logoUrl?: string | null;
+  /**
    * Controls whether the partner can sign in. Only approved partners can log in.
    */
   status: 'pending' | 'approved' | 'suspended';
-  source: 'self-signup' | 'migrated';
+  source: 'self-signup' | 'group' | 'migrated';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -903,6 +919,10 @@ export interface PartnersSelect<T extends boolean = true> {
   city?: T;
   country?: T;
   photoUrl?: T;
+  accountType?: T;
+  organisationName?: T;
+  group?: T;
+  logoUrl?: T;
   status?: T;
   source?: T;
   updatedAt?: T;

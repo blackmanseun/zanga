@@ -37,6 +37,8 @@ export async function PartnerApprovals({
     phone: d.phone,
     country: d.country,
     source: d.source,
+    accountType: d.accountType,
+    organisationName: d.organisationName,
     createdAt: d.createdAt,
   }))
 

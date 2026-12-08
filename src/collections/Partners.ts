@@ -24,7 +24,7 @@ export const Partners: CollectionConfig = {
   slug: 'partners',
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'firstName', 'lastName', 'status', 'source', 'createdAt'],
+    defaultColumns: ['email', 'firstName', 'lastName', 'accountType', 'group', 'status', 'source', 'createdAt'],
     group: 'Partners',
   },
   auth: {
@@ -63,7 +63,12 @@ export const Partners: CollectionConfig = {
           (previousDoc as { status?: string })?.status !== 'approved' &&
           (doc as { status?: string })?.status === 'approved'
         if (!becameApproved) return
-        const partner = doc as { email?: string; firstName?: string }
+        const partner = doc as {
+          email?: string
+          firstName?: string
+          accountType?: string
+          organisationName?: string
+        }
         if (!partner.email) return
         try {
           // forgotPassword issues the reset/activation token; we send our own email.
@@ -77,6 +82,7 @@ export const Partners: CollectionConfig = {
             to: partner.email,
             firstName: partner.firstName,
             link: activationLink(token),
+            organisationName: partner.accountType === 'group' ? partner.organisationName : undefined,
           })
         } catch (error) {
           // Never fail the admin's save because an email couldn't be sent.
@@ -121,6 +127,68 @@ export const Partners: CollectionConfig = {
         description: 'Cloudinary URL of the partner-uploaded profile picture (zanga-partners/avatars).',
       },
     },
+    // --- Group / account type ---
+    // Two account types: an Individual (the default) or a Group. A "coach" is simply
+    // an Individual whose `group` points at a Group — same billing and approval as any
+    // individual; the link is organisational. Groups get coach-management views and a
+    // logo on their dashboard.
+    {
+      name: 'accountType',
+      type: 'select',
+      required: true,
+      defaultValue: 'individual',
+      saveToJWT: true,
+      options: [
+        { label: 'Individual', value: 'individual' },
+        { label: 'Group', value: 'group' },
+      ],
+      access: {
+        // Partners can't change their own type; set at creation or by an admin.
+        update: isAdminField,
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'A Group manages coaches and has a logo. A coach is an Individual linked to a Group.',
+      },
+    },
+    {
+      name: 'organisationName',
+      type: 'text',
+      validate: (value: unknown, { data }: { data?: { accountType?: string } }) => {
+        if (data?.accountType === 'group' && !String(value ?? '').trim()) {
+          return 'A group account needs an organisation name.'
+        }
+        return true
+      },
+      admin: {
+        condition: (data) => data?.accountType === 'group',
+        description: 'The group / organisation name. First/last name is the contact person.',
+      },
+    },
+    {
+      name: 'group',
+      type: 'relationship',
+      relationTo: 'partners',
+      saveToJWT: true,
+      filterOptions: () => ({ accountType: { equals: 'group' } }),
+      access: {
+        update: isAdminField,
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.accountType !== 'group',
+        description: 'For a coach: the Group this individual belongs to.',
+      },
+    },
+    {
+      name: 'logoUrl',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.accountType === 'group',
+        description: 'Cloudinary URL of the Group logo (set on the group dashboard).',
+      },
+    },
     // --- Lifecycle (admin-controlled) ---
     {
       name: 'status',
@@ -148,8 +216,10 @@ export const Partners: CollectionConfig = {
       required: true,
       defaultValue: 'self-signup',
       options: [
-        { label: 'Self sign-up', value: 'self-signup' },
-        { label: 'Migrated (CSV)', value: 'migrated' },
+        // Stored values are kept stable to avoid a data migration; only labels changed.
+        { label: 'Individual sign-up', value: 'self-signup' },
+        { label: 'Group sign-up', value: 'group' },
+        { label: 'CSV', value: 'migrated' },
       ],
       access: {
         update: isAdminField,

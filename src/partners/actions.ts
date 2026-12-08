@@ -1,5 +1,6 @@
 'use server'
 
+import { randomBytes } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { headers as nextHeaders } from 'next/headers'
@@ -45,9 +46,14 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
   const email = text(formData, 'email').toLowerCase()
   const phone = optional(text(formData, 'phone'))
   const country = optional(text(formData, 'country'))
+  const accountType = text(formData, 'accountType') === 'group' ? 'group' : 'individual'
+  const organisationName = optional(text(formData, 'organisationName'))
 
   if (!firstName || !lastName || !email) {
     return { ok: false, error: 'Please provide your first name, last name and email.' }
+  }
+  if (accountType === 'group' && !organisationName) {
+    return { ok: false, error: 'Please enter your organisation / group name.' }
   }
 
   const EXISTS_ERROR =
@@ -79,8 +85,14 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
         email,
         phone,
         country,
+        accountType,
+        ...(organisationName ? { organisationName } : {}),
+        // Auth collections require a password at creation. The partner never uses
+        // this random one — they set their own via the activation link on approval.
+        password: randomBytes(32).toString('hex'),
         status: 'pending',
-        source: 'self-signup',
+        // Group (organization) signups are a group sign-up; lone people are individual.
+        source: accountType === 'group' ? 'group' : 'self-signup',
       },
     })
     created = true
@@ -96,12 +108,15 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
 
   // Additive: alert the team in Odoo CRM. Never fails the signup.
   if (created) {
+    const isGroup = accountType === 'group'
     await createOdooLead({
-      name: `Partner signup — ${firstName} ${lastName}`,
+      name: `Partner signup — ${isGroup ? organisationName : `${firstName} ${lastName}`}`,
       contactName: `${firstName} ${lastName}`,
       email,
       phone,
       details: [
+        ['Account type', isGroup ? 'Group' : 'Individual'],
+        ...(isGroup ? [['Organisation', organisationName] as [string, string | undefined]] : []),
         ['First name', firstName],
         ['Last name', lastName],
         ['Email', email],

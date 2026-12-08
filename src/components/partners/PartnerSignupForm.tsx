@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { inputClasses, labelClasses, FormError, HoneypotField, PhoneField, SuccessMessage } from '@/components/modal/ModalFormFields'
 import { registerPartner } from '@/partners/actions'
 import { useAuthForm } from './useAuthForm'
@@ -9,6 +9,7 @@ const Required = () => <span className="text-terracotta"> *</span>
 
 export default function PartnerSignupForm() {
   const { submitted, message, error, pending, submit } = useAuthForm(registerPartner)
+  const [isOrganization, setIsOrganization] = useState(false)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -29,6 +30,44 @@ export default function PartnerSignupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <label className="flex items-center gap-3 cursor-pointer select-none">
+        {/* The checkbox carries the account type: present ("group") only when checked. */}
+        <input
+          type="checkbox"
+          name="accountType"
+          value="group"
+          checked={isOrganization}
+          onChange={(e) => setIsOrganization(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-olive/40 ${
+            isOrganization ? 'border-olive bg-olive' : 'border-gray-300 bg-white'
+          }`}
+        >
+          <svg
+            viewBox="0 0 12 10"
+            fill="none"
+            stroke="white"
+            strokeWidth={2}
+            className={`h-2.5 w-2.5 transition-opacity ${isOrganization ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <path d="M1 5l3.5 3.5L11 1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="font-Montserrat text-sm text-gray-700">I am registering as an organization</span>
+      </label>
+
+      {isOrganization && (
+        <div>
+          <label htmlFor="su-org" className={labelClasses}>Organization name<Required /></label>
+          <input id="su-org" name="organisationName" type="text" required autoComplete="organization" className={inputClasses} />
+          <p className="text-gray-400 text-xs font-Montserrat mt-1.5">
+            Your coaches will be managed under this organization.
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="su-first" className={labelClasses}>First name<Required /></label>

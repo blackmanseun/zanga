@@ -64,16 +64,33 @@ const heading = (text: string) =>
   `<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:${INK};font-family:Arial,Helvetica,sans-serif">${escapeHtml(text)}</h1>`
 
 /** New or migrated partner setting their password for the first time. */
-export function sendActivationEmail(args: { to: string; firstName?: string; link: string }): Promise<SendEmailResult> {
-  const content = `${heading('Activate your partner account')}${greeting(args.firstName)}
-    ${para('Your Zanga partner account is ready. Set your password to activate it and sign in.')}
+export function sendActivationEmail(args: {
+  to: string
+  firstName?: string
+  link: string
+  /** Set for organization (group) accounts, so the email reads as one. */
+  organisationName?: string
+}): Promise<SendEmailResult> {
+  const orgName = args.organisationName?.trim()
+  const isOrg = Boolean(orgName)
+  const title = isOrg ? 'Activate your organization account' : 'Activate your partner account'
+  const intro = isOrg
+    ? `Your Zanga partner account for <strong>${escapeHtml(orgName as string)}</strong> is ready. Set your password to activate it and sign in.`
+    : 'Your Zanga partner account is ready. Set your password to activate it and sign in.'
+  const content = `${heading(title)}${greeting(args.firstName)}
+    ${para(intro)}
     ${button(args.link, 'Activate your account')}
     ${para(`<span style="font-size:13px;color:${MUTED}">This link can be used once and expires in 7 days.</span>`)}
     ${fallbackLine(args.link)}`
   return sendEmail({
     to: args.to,
-    subject: 'Activate your Zanga partner account',
-    html: layout(content, 'Set your password to activate your Zanga partner account.'),
+    subject: isOrg ? 'Activate your Zanga organization account' : 'Activate your Zanga partner account',
+    html: layout(
+      content,
+      isOrg
+        ? 'Set your password to activate your Zanga organization account.'
+        : 'Set your password to activate your Zanga partner account.',
+    ),
   })
 }
 

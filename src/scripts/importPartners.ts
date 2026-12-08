@@ -16,6 +16,7 @@
  * emails only send when Brevo is configured; otherwise the link is logged.
  */
 import { readFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { sendActivationEmail } from '../email/partnerEmails'
@@ -108,6 +109,9 @@ async function main() {
           address: r['address'] || undefined,
           city: r['city'] || undefined,
           country: r['country'] || undefined,
+          accountType: 'individual',
+          // Random placeholder — the partner sets their own via the activation link.
+          password: randomBytes(32).toString('hex'),
           status: 'approved',
           source: 'migrated',
         },

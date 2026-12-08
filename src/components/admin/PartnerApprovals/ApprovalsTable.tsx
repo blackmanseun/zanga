@@ -13,17 +13,27 @@ export type PendingPartner = {
   phone?: string | null
   country?: string | null
   source?: string
+  accountType?: string | null
+  organisationName?: string | null
   createdAt?: string
 }
 
 const PAGE_SIZE = 8
 
+const isGroup = (p: PendingPartner) => p.accountType === 'group'
+
 const fullName = (p: PendingPartner) =>
   [p.firstName, p.lastName].filter(Boolean).join(' ') || '—'
 
+/** The headline name in the table: the organization name for groups, else the person. */
+const displayName = (p: PendingPartner) => (isGroup(p) ? p.organisationName || '—' : fullName(p))
+
 const initials = (p: PendingPartner) => {
-  const parts = [p.firstName, p.lastName].filter(Boolean) as string[]
-  const base = parts.length ? parts : [p.email]
+  const source =
+    isGroup(p) && p.organisationName
+      ? p.organisationName.split(/\s+/).filter(Boolean)
+      : ([p.firstName, p.lastName].filter(Boolean) as string[])
+  const base = source.length ? source : [p.email]
   return base
     .map((s) => s[0])
     .slice(0, 2)
@@ -32,7 +42,9 @@ const initials = (p: PendingPartner) => {
 }
 
 const sourceLabel = (source?: string) =>
-  source === 'migrated' ? 'Migrated' : 'Self sign-up'
+  source === 'migrated' ? 'CSV' : source === 'group' ? 'Group sign-up' : 'Individual sign-up'
+
+const typeLabel = (p: PendingPartner) => (isGroup(p) ? 'Organization' : 'Individual')
 
 const formatDate = (value?: string) => {
   if (!value) return '—'
@@ -171,9 +183,11 @@ export function ApprovalsTable({ rows: initial }: { rows: PendingPartner[] }) {
   }
 
   const exportCsv = () => {
-    const header = ['Name', 'Email', 'Phone', 'Country', 'Source', 'Requested']
+    const header = ['Name', 'Type', 'Organization', 'Email', 'Phone', 'Country', 'Source', 'Requested']
     const body = filtered.map((p) => [
       fullName(p),
+      typeLabel(p),
+      p.organisationName ?? '',
       p.email,
       p.phone ?? '',
       p.country ?? '',
@@ -233,8 +247,9 @@ export function ApprovalsTable({ rows: initial }: { rows: PendingPartner[] }) {
             }}
           >
             <option value="all">All sources</option>
-            <option value="self-signup">Self sign-up</option>
-            <option value="migrated">Migrated</option>
+            <option value="self-signup">Individual sign-up</option>
+            <option value="group">Group sign-up</option>
+            <option value="migrated">CSV</option>
           </select>
         </label>
         <label>
@@ -301,6 +316,7 @@ export function ApprovalsTable({ rows: initial }: { rows: PendingPartner[] }) {
                 />
               </th>
               <th>Partner</th>
+              <th>Type</th>
               <th>Phone</th>
               <th>Country</th>
               <th>Source</th>
@@ -312,7 +328,7 @@ export function ApprovalsTable({ rows: initial }: { rows: PendingPartner[] }) {
           <tbody>
             {paged.length === 0 ? (
               <tr>
-                <td colSpan={8} className="zanga-approvals__empty">
+                <td colSpan={9} className="zanga-approvals__empty">
                   {rows.length === 0
                     ? 'No partners are waiting for approval. 🎉'
                     : 'No partners match these filters.'}
@@ -335,10 +351,15 @@ export function ApprovalsTable({ rows: initial }: { rows: PendingPartner[] }) {
                       <div className="zanga-approvals__partner">
                         <span className="zanga-approvals__avatar">{initials(p)}</span>
                         <div className="zanga-approvals__who">
-                          <span className="zanga-approvals__name">{fullName(p)}</span>
-                          <span className="zanga-approvals__email">{p.email}</span>
+                          <span className="zanga-approvals__name">{displayName(p)}</span>
+                          <span className="zanga-approvals__email">
+                            {isGroup(p) && p.firstName ? `${fullName(p)} · ${p.email}` : p.email}
+                          </span>
                         </div>
                       </div>
+                    </td>
+                    <td>
+                      <span className="zanga-pill">{typeLabel(p)}</span>
                     </td>
                     <td>{p.phone || '—'}</td>
                     <td>{p.country || '—'}</td>
