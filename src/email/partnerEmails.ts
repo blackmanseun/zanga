@@ -4,6 +4,7 @@
  */
 import { sendEmail, type SendEmailResult } from './brevo'
 import { siteUrl } from '../lib/siteUrl'
+import { formatPrice } from '../components/shop/formatPrice'
 
 const TERRACOTTA = '#C05A36'
 const INK = '#2b2b2b'
@@ -99,5 +100,54 @@ export function sendApprovalEmail(args: { to: string; firstName?: string; loginU
     to: args.to,
     subject: 'Your Zanga partner account is approved',
     html: layout(content, 'Your Zanga partner account has been approved — sign in now.'),
+  })
+}
+
+export type ReceiptItem = { title: string; amount: number; downloadUrl: string }
+
+/** Order confirmation + download links, sent after a verified shop payment. */
+export function sendOrderReceiptEmail(args: {
+  to: string
+  firstName?: string
+  orderRef: string
+  currency: string
+  items: ReceiptItem[]
+  total: number
+}): Promise<SendEmailResult> {
+  const rows = args.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK}">
+            ${escapeHtml(item.title)}<br>
+            <a href="${escapeHtml(item.downloadUrl)}" style="font-size:13px;color:${TERRACOTTA};text-decoration:none;font-weight:600">Download →</a>
+          </td>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK};text-align:right;white-space:nowrap">
+            ${escapeHtml(formatPrice(item.amount, args.currency))}
+          </td>
+        </tr>`,
+    )
+    .join('')
+
+  const table = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px">
+      ${rows}
+      <tr>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700">Total</td>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700;text-align:right;white-space:nowrap">
+          ${escapeHtml(formatPrice(args.total, args.currency))}
+        </td>
+      </tr>
+    </table>`
+
+  const content = `${heading('Thank you for your order')}${greeting(args.firstName)}
+    ${para(`Your payment for order <strong>${escapeHtml(args.orderRef)}</strong> is confirmed. Your downloads are ready below.`)}
+    ${table}
+    ${para(`<span style="font-size:13px;color:${MUTED}">Keep this email — the links above let you re-download your files at any time.</span>`)}`
+
+  return sendEmail({
+    to: args.to,
+    subject: `Your Zanga order ${args.orderRef} — download links`,
+    html: layout(content, `Your Zanga order ${args.orderRef} is confirmed. Download your files.`),
   })
 }
