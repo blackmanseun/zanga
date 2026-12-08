@@ -2,12 +2,18 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { headers as nextHeaders } from 'next/headers'
+import { revalidatePath } from 'next/cache'
 import { HONEYPOT_FIELD } from '@/forms/options'
 import { createOdooLead } from '@/forms/odoo'
 import { sendResetEmail } from '@/email/partnerEmails'
 import { partnerUrl } from '@/lib/siteUrl'
+import { uploadPartnerAvatar } from '@/lib/cloudinaryAvatar'
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string }
+export type AvatarResult = { ok: true; url: string } | { ok: false; error: string }
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024 // 5MB
 
 const GENERIC_ERROR = 'Something went wrong. Please try again in a moment.'
 const MIN_PASSWORD = 8
@@ -181,4 +187,139 @@ export async function setPassword(formData: FormData): Promise<AuthResult> {
   }
 
   return { ok: true, message: 'Your password has been set. You can now sign in.' }
+}
+
+/**
+ * Update the signed-in partner's own profile. Resolves the partner from the
+ * session (never a client-supplied id) and only ever writes their own record,
+ * so there is no way to edit another account. Email, status and source are not
+ * editable here — email is the login, and status/source are admin-controlled.
+ */
+export async function updatePartnerProfile(formData: FormData): Promise<AuthResult> {
+  const firstName = text(formData, 'firstName')
+  const lastName = text(formData, 'lastName')
+  if (!firstName || !lastName) {
+    return { ok: false, error: 'First and last name are required.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const { user } = await payload.auth({ headers: await nextHeaders() })
+    if (!user || user.collection !== 'partners') {
+      return { ok: false, error: 'Please sign in again to update your details.' }
+    }
+
+    await payload.update({
+      collection: 'partners',
+      id: user.id,
+      overrideAccess: true,
+      data: {
+        firstName,
+        lastName,
+        phone: text(formData, 'phone'),
+        address: text(formData, 'address'),
+        city: text(formData, 'city'),
+        country: text(formData, 'country'),
+      },
+    })
+  } catch (error) {
+    console.error('Partner profile update failed', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+
+  revalidatePath('/partners/account')
+  return { ok: true, message: 'Your details have been updated.' }
+}
+
+/**
+ * Upload (or replace) the signed-in partner's profile picture. The image arrives
+ * already cropped to a square from the client; this validates size/type, pushes
+ * it to Cloudinary (its own folder, one file per partner), and stores the URL.
+ */
+export async function updatePartnerAvatar(formData: FormData): Promise<AvatarResult> {
+  const file = formData.get('avatar')
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: 'Please choose an image to upload.' }
+  }
+  if (!file.type.startsWith('image/')) {
+    return { ok: false, error: 'Please upload an image file.' }
+  }
+  if (file.size > MAX_AVATAR_BYTES) {
+    return { ok: false, error: 'Image must be 5MB or smaller.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const { user } = await payload.auth({ headers: await nextHeaders() })
+    if (!user || user.collection !== 'partners') {
+      return { ok: false, error: 'Please sign in again to update your photo.' }
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const url = await uploadPartnerAvatar(String(user.id), buffer)
+    if (!url) {
+      return { ok: false, error: 'We couldn’t upload your photo just now. Please try again.' }
+    }
+
+    await payload.update({
+      collection: 'partners',
+      id: user.id,
+      overrideAccess: true,
+      data: { photoUrl: url },
+    })
+
+    revalidatePath('/partners/account')
+    return { ok: true, url }
+  } catch (error) {
+    console.error('Partner avatar update failed', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+}
+
+/**
+ * Change the signed-in partner's password in place (they're already logged in,
+ * so no email round-trip). The current password is verified first; a correct
+ * one proceeds, a wrong one is reported without revealing anything else.
+ */
+export async function changePartnerPassword(formData: FormData): Promise<AuthResult> {
+  const current = text(formData, 'currentPassword')
+  const password = text(formData, 'password')
+  const confirm = text(formData, 'confirmPassword')
+
+  if (!current) return { ok: false, error: 'Please enter your current password.' }
+  if (password.length < MIN_PASSWORD) {
+    return { ok: false, error: `New password must be at least ${MIN_PASSWORD} characters.` }
+  }
+  if (password !== confirm) return { ok: false, error: 'The two new passwords do not match.' }
+  if (password === current) {
+    return { ok: false, error: 'Your new password must be different from your current one.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const { user } = await payload.auth({ headers: await nextHeaders() })
+    if (!user || user.collection !== 'partners') {
+      return { ok: false, error: 'Please sign in again to change your password.' }
+    }
+    const email = (user as { email: string }).email
+
+    // Verify the current password by attempting a login with it.
+    try {
+      await payload.login({ collection: 'partners', data: { email, password: current } })
+    } catch {
+      return { ok: false, error: 'Your current password is incorrect.' }
+    }
+
+    await payload.update({
+      collection: 'partners',
+      id: user.id,
+      overrideAccess: true,
+      data: { password },
+    })
+  } catch (error) {
+    console.error('Partner password change failed', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+
+  return { ok: true, message: 'Your password has been changed.' }
 }

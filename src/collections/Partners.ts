@@ -96,6 +96,13 @@ export const Partners: CollectionConfig = {
       name: 'country',
       type: 'text',
     },
+    {
+      name: 'photoUrl',
+      type: 'text',
+      admin: {
+        description: 'Cloudinary URL of the partner-uploaded profile picture (zanga-partners/avatars).',
+      },
+    },
     // --- Lifecycle (admin-controlled) ---
     {
       name: 'status',

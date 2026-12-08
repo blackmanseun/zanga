@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useModal, type ModalKey } from '@/components/modal/ModalProvider'
 import CartButton from '@/components/shop/CartButton'
+import PartnerAccountMenu from '@/components/partners/PartnerAccountMenu'
 
 type SimpleLink = { label: string; href: string; hidden?: boolean; modal?: ModalKey }
 
@@ -279,6 +280,9 @@ const visibleNavItems: NavItem[] = navItems.flatMap((item): NavItem[] => {
 })
 
 const navButtons = allNavButtons.filter((button) => button.modal || hasPage(button.href))
+// The partner login button is handled by PartnerAccountMenu — it swaps to a user
+// menu when a partner is signed in — so keep it out of the generic button list.
+const sessionlessNavButtons = navButtons.filter((button) => button.href !== '/partners/login')
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -486,7 +490,7 @@ export default function Header() {
             </nav>
 
             <div className="hidden lg:flex items-center gap-2">
-              {navButtons.map((button) => {
+              {sessionlessNavButtons.map((button) => {
                 const className = `text-xs font-semibold font-Montserrat transition-colors ${navButtonClasses(button.variant)}`
                 return button.modal ? (
                   <button key={button.label} type="button" onClick={() => openModal(button.modal!)} className={className}>
@@ -498,6 +502,7 @@ export default function Header() {
                   </Link>
                 )
               })}
+              <PartnerAccountMenu />
               <CartButton />
             </div>
 
@@ -636,7 +641,7 @@ export default function Header() {
                   )
                 })}
                 <div className="flex flex-col gap-2 mt-3">
-                  {navButtons.map((button) => {
+                  {sessionlessNavButtons.map((button) => {
                     const className = `text-sm font-semibold font-Montserrat text-center transition-colors ${navButtonClasses(button.variant)}`
                     return button.modal ? (
                       <button
@@ -656,6 +661,7 @@ export default function Header() {
                       </Link>
                     )
                   })}
+                  <PartnerAccountMenu variant="mobile" onNavigate={() => setMenuOpen(false)} />
                 </div>
               </nav>
             </div>
