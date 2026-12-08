@@ -12,9 +12,13 @@ import PartnerOrdersPreview from '@/components/partners/PartnerOrdersPreview'
 import GroupLogoUploader from '@/components/partners/GroupLogoUploader'
 import GroupCoaches from '@/components/partners/GroupCoaches'
 import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
+import ShopProductCard from '@/components/shop/ShopProductCard'
+import { richTextExcerpt } from '@/components/shop/richTextExcerpt'
+import type { PriceRow, ShopProduct } from '@/components/shop/shopTypes'
 import type { Coach } from '@/partners/groupActions'
 
 const RESOURCE_PREVIEW_LIMIT = 4
+const PRODUCT_PREVIEW_LIMIT = 3
 
 export const metadata = { title: 'Partner account — Zanga' }
 
@@ -113,6 +117,36 @@ export default async function PartnerAccountPage() {
   const previewResources = (resourcesRes.docs as unknown[] as ResourceDoc[]).map((r) => ({
     ...r,
     id: String(r.id),
+  }))
+
+  // A short preview of the shop, gated by the partner's access. Full list at /shop.
+  const productsRes = await payload
+    .find({
+      collection: 'products',
+      overrideAccess: false,
+      user,
+      where: { active: { equals: true } },
+      depth: 0,
+      limit: PRODUCT_PREVIEW_LIMIT,
+      sort: '-createdAt',
+    })
+    .catch(() => ({ docs: [] as unknown[] }))
+  const previewProducts: ShopProduct[] = (
+    productsRes.docs as unknown[] as Array<{
+      id: string
+      title: string
+      description?: unknown
+      accessLevel?: string
+      category?: string
+      prices?: PriceRow[]
+    }>
+  ).map((p) => ({
+    id: String(p.id),
+    title: p.title,
+    excerpt: richTextExcerpt(p.description),
+    accessLevel: p.accessLevel || 'public',
+    category: p.category || null,
+    prices: Array.isArray(p.prices) ? p.prices : [],
   }))
 
   const profile: PartnerProfile = {
@@ -231,14 +265,30 @@ export default async function PartnerAccountPage() {
           )}
         </div>
 
-        {/* Shop — a product preview will replace this tile once the catalogue is live */}
+        {/* Shop — a preview of the catalogue, with a link to the full shop */}
         <div className="mb-8">
-          <ActionTile
-            href="/shop"
-            title="Shop"
-            description="Buy assessments and digital products at partner pricing."
-            cta="Visit the shop"
-          />
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-MonaSans text-lg font-semibold text-gray-800">Shop</h2>
+            <Link
+              href="/shop"
+              className="font-Montserrat text-sm font-semibold text-terracotta hover:underline"
+            >
+              View all →
+            </Link>
+          </div>
+          {previewProducts.length > 0 ? (
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {previewProducts.map((p) => (
+                <ShopProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-8 text-center">
+              <p className="font-Montserrat text-sm text-gray-500">
+                No products available yet — check back soon.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Coaches (group accounts only) */}
@@ -268,30 +318,3 @@ export default async function PartnerAccountPage() {
   )
 }
 
-function ActionTile({
-  href,
-  title,
-  description,
-  cta,
-}: {
-  href: string
-  title: string
-  description: string
-  cta: string
-}) {
-  return (
-    <Link
-      href={href}
-      className="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 transition-all hover:border-terracotta hover:shadow-sm"
-    >
-      <div>
-        <h3 className="font-MonaSans text-lg font-bold text-gray-900">{title}</h3>
-        <p className="mt-1.5 font-Montserrat text-sm leading-relaxed text-gray-500">{description}</p>
-      </div>
-      <span className="mt-4 inline-flex items-center gap-1 font-Montserrat text-sm font-semibold text-terracotta">
-        {cta}
-        <span className="transition-transform group-hover:translate-x-0.5">→</span>
-      </span>
-    </Link>
-  )
-}
