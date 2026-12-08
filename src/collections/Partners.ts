@@ -72,11 +72,15 @@ export const Partners: CollectionConfig = {
         if (!partner.email) return
         try {
           // forgotPassword issues the reset/activation token; we send our own email.
+          // Pass `req` so this token write joins the approval's OWN transaction —
+          // otherwise it opens a second transaction against the same doc and Mongo
+          // rejects it with a write conflict, and no email ever goes out.
           const token = await req.payload.forgotPassword({
             collection: 'partners',
             data: { email: partner.email },
             disableEmail: true,
             expiration: ACTIVATION_EXPIRATION_MS,
+            req,
           })
           await sendActivationEmail({
             to: partner.email,
