@@ -208,53 +208,28 @@ const navItems: NavItem[] = [
   },
   {
     type: 'mega',
-    label: 'Resources',
+    label: 'Company',
     menu: {
       columns: [
         {
-          heading: 'Insights',
+          heading: 'About',
           links: [
-            { label: 'Articles', href: '#' },
-            { label: 'Guides', href: '#' },
-            { label: 'Reports', href: '#' },
-            { label: 'Webinars', href: '#' },
-            { label: 'Videos', href: '#' },
-            { label: 'Case Studies', href: '#' },
+            { label: 'About Us', href: '/about' },
+            { label: 'Contact', href: '/contact' },
           ],
         },
         {
-          heading: 'Research',
+          heading: 'Resources',
           links: [
-            { label: 'Africa Workforce Report', href: '#' },
-            { label: 'African Leadership Research', href: '#' },
-            { label: 'Cultural Intelligence', href: '#' },
-            { label: 'Employee Engagement', href: '#' },
-            { label: 'Stakeholder Sentiment', href: '#' },
-            { label: 'Benchmarks', href: '#' },
-          ],
-        },
-        {
-          heading: 'Help and Education',
-          links: [
-            { label: 'FAQs', href: '#' },
-            { label: 'Coach Resources', href: '#' },
-          ],
-        },
-        {
-          heading: 'Featured',
-          variant: 'promo',
-          links: [
-            { label: 'Latest Report', href: '#' },
-            { label: 'Upcoming Webinar', href: '#' },
-            { label: 'Featured Case Study', href: '#' },
+            { label: 'Resource Library', href: '/resources' },
+            { label: 'Insights', href: '/insights' },
+            { label: 'Big Data Report', href: '/big-data-report' },
           ],
         },
       ],
     },
   },
-  { type: 'link', label: 'Resources', href: '/resources' },
   { type: 'link', label: 'Shop', href: '/shop' },
-  { type: 'link', label: 'About', href: '/about', hidden: true },
 ]
 
 type NavButton = SimpleLink & {
