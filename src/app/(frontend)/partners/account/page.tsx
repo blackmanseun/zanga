@@ -45,6 +45,31 @@ export default async function PartnerAccountPage() {
   const isGroup = partner.accountType === 'group'
   const avatarInitial = (partner.firstName || partner.email || '?').charAt(0).toUpperCase()
 
+  // If this individual is a coach under a group, load that group's identity so we
+  // can show it on their dashboard.
+  let memberGroup: { organisationName: string; logoUrl: string | null } | null = null
+  const groupRef = (user as { group?: unknown }).group
+  if (!isGroup && groupRef) {
+    const groupId = typeof groupRef === 'string' ? groupRef : (groupRef as { id?: string })?.id
+    if (groupId) {
+      try {
+        const g = (await payload.findByID({
+          collection: 'partners',
+          id: groupId,
+          depth: 0,
+          overrideAccess: true,
+        })) as unknown as Record<string, unknown>
+        memberGroup = {
+          organisationName:
+            (g.organisationName as string) || (g.label as string) || 'your organization',
+          logoUrl: (g.logoUrl as string) ?? null,
+        }
+      } catch {
+        // Group may be unavailable (deleted/suspended) — just omit the card.
+      }
+    }
+  }
+
   // Load this organization's coaches (approved group accounts manage them below).
   let coaches: Coach[] = []
   if (isGroup) {
@@ -113,6 +138,38 @@ export default async function PartnerAccountPage() {
             </div>
           )}
         </div>
+
+        {/* Group membership (coaches — an individual linked to a group) */}
+        {memberGroup && (
+          <div className="mb-8 flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+            {memberGroup.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={memberGroup.logoUrl}
+                alt=""
+                className="h-12 w-12 shrink-0 rounded-full border border-gray-100 bg-white object-contain"
+              />
+            ) : (
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-terracotta font-MonaSans text-base font-bold text-white">
+                {memberGroup.organisationName
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .map((s) => s[0])
+                  .slice(0, 2)
+                  .join('')
+                  .toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="font-Montserrat text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Part of
+              </p>
+              <p className="truncate font-MonaSans text-lg font-semibold text-gray-800">
+                {memberGroup.organisationName}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Organization (group accounts only) */}
         {isGroup && (
