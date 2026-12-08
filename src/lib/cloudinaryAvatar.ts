@@ -2,6 +2,8 @@ import { v2 as cloudinary } from 'cloudinary'
 
 /** Dedicated folder so partner avatars never mix with the Media library. */
 const AVATAR_FOLDER = 'zanga-partners/avatars'
+/** Dedicated folder for organization (group) logos. */
+const LOGO_FOLDER = 'zanga-partners/logos'
 
 let configured = false
 
@@ -56,6 +58,44 @@ export async function uploadPartnerAvatar(partnerId: string, buffer: Buffer): Pr
     return `${result.secure_url}?v=${Date.now()}`
   } catch (error) {
     console.error('Partner avatar upload failed', error)
+    return null
+  }
+}
+
+/**
+ * Upload an organization (group) logo to Cloudinary, in its own folder, with a
+ * deterministic public id per group so a re-upload overwrites the previous file.
+ * Unlike avatars, logos keep their aspect ratio (fit within 512×512, not cropped)
+ * and stay PNG to preserve transparency. Returns a cache-busted URL, or null.
+ */
+export async function uploadPartnerLogo(partnerId: string, buffer: Buffer): Promise<string | null> {
+  if (!ensureConfigured()) {
+    console.error('Cloudinary not configured — cannot upload group logo')
+    return null
+  }
+  try {
+    const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream(
+          {
+            folder: LOGO_FOLDER,
+            public_id: `group_${partnerId}`,
+            overwrite: true,
+            invalidate: true,
+            resource_type: 'image',
+            format: 'png',
+            transformation: [{ width: 512, height: 512, crop: 'limit' }],
+          },
+          (error, res) => {
+            if (error || !res) reject(error ?? new Error('No Cloudinary response'))
+            else resolve(res as { secure_url: string })
+          },
+        )
+        .end(buffer)
+    })
+    return `${result.secure_url}?v=${Date.now()}`
+  } catch (error) {
+    console.error('Group logo upload failed', error)
     return null
   }
 }

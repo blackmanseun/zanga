@@ -9,6 +9,9 @@ import PartnerProfileForm, { type PartnerProfile } from '@/components/partners/P
 import PartnerAvatarUploader from '@/components/partners/PartnerAvatarUploader'
 import PartnerPasswordForm from '@/components/partners/PartnerPasswordForm'
 import PartnerOrdersPreview from '@/components/partners/PartnerOrdersPreview'
+import GroupLogoUploader from '@/components/partners/GroupLogoUploader'
+import GroupCoaches from '@/components/partners/GroupCoaches'
+import type { Coach } from '@/partners/groupActions'
 
 export const metadata = { title: 'Partner account — Zanga' }
 
@@ -24,6 +27,7 @@ export default async function PartnerAccountPage() {
   }
 
   const partner = user as {
+    id: string
     firstName?: string
     lastName?: string
     email: string
@@ -33,9 +37,38 @@ export default async function PartnerAccountPage() {
     country?: string | null
     photoUrl?: string | null
     status?: string
+    accountType?: string
+    organisationName?: string | null
+    logoUrl?: string | null
   }
 
+  const isGroup = partner.accountType === 'group'
   const avatarInitial = (partner.firstName || partner.email || '?').charAt(0).toUpperCase()
+
+  // Load this organization's coaches (approved group accounts manage them below).
+  let coaches: Coach[] = []
+  if (isGroup) {
+    const res = await payload.find({
+      collection: 'partners',
+      where: { group: { equals: partner.id } },
+      sort: 'firstName',
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+    })
+    coaches = res.docs.map((d) => {
+      const c = d as unknown as Record<string, unknown>
+      return {
+        id: String(c.id),
+        firstName: (c.firstName as string) ?? '',
+        lastName: (c.lastName as string) ?? '',
+        email: (c.email as string) ?? '',
+        phone: (c.phone as string) ?? '',
+        country: (c.country as string) ?? '',
+        status: (c.status as string) ?? 'pending',
+      }
+    })
+  }
 
   const profile: PartnerProfile = {
     firstName: partner.firstName ?? '',
@@ -55,7 +88,14 @@ export default async function PartnerAccountPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="font-MonaSans text-3xl font-bold text-gray-800">
-                Welcome{partner.firstName ? `, ${partner.firstName}` : ''}
+                Welcome
+                {isGroup
+                  ? partner.organisationName
+                    ? `, ${partner.organisationName}`
+                    : ''
+                  : partner.firstName
+                    ? `, ${partner.firstName}`
+                    : ''}
               </h1>
               {partner.status === 'approved' && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-olive/10 px-3 py-1 font-Montserrat text-xs font-semibold text-olive-dark">
@@ -66,10 +106,27 @@ export default async function PartnerAccountPage() {
             </div>
             <PartnerLogoutButton />
           </div>
-          <div className="mt-6">
-            <PartnerAvatarUploader initialUrl={partner.photoUrl ?? ''} fallbackInitial={avatarInitial} />
-          </div>
+          {/* Personal photo — individuals only; organizations use their logo (below). */}
+          {!isGroup && (
+            <div className="mt-6">
+              <PartnerAvatarUploader initialUrl={partner.photoUrl ?? ''} fallbackInitial={avatarInitial} />
+            </div>
+          )}
         </div>
+
+        {/* Organization (group accounts only) */}
+        {isGroup && (
+          <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
+            <h2 className="font-MonaSans text-lg font-semibold text-gray-800">Your organization</h2>
+            <p className="mb-5 font-Montserrat text-sm text-gray-500">
+              {partner.organisationName || 'Your organization'} — add your logo and manage your coaches below.
+            </p>
+            <GroupLogoUploader
+              initialUrl={partner.logoUrl ?? ''}
+              organisationName={partner.organisationName ?? partner.email}
+            />
+          </div>
+        )}
 
         {/* Quick actions */}
         <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -87,8 +144,13 @@ export default async function PartnerAccountPage() {
           />
         </div>
 
+        {/* Coaches (group accounts only) */}
+        {isGroup && <GroupCoaches initialCoaches={coaches} />}
+
         {/* Editable profile */}
-        <PartnerProfileForm initial={profile} />
+        <div className={isGroup ? 'mt-6' : undefined}>
+          <PartnerProfileForm initial={profile} />
+        </div>
 
         {/* Password */}
         <div className="mt-6">

@@ -4,13 +4,40 @@ import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-type Me = { firstName?: string; lastName?: string; email: string; photoUrl?: string | null }
+type Me = {
+  firstName?: string
+  lastName?: string
+  email: string
+  photoUrl?: string | null
+  accountType?: string
+  organisationName?: string | null
+  logoUrl?: string | null
+}
 
-/** Round avatar: the uploaded photo if there is one, otherwise the initial. */
-function Avatar({ photoUrl, initial, className }: { photoUrl?: string | null; initial: string; className: string }) {
+/**
+ * Round avatar: the uploaded image if there is one, otherwise the initial.
+ * `contain` fits a logo inside the circle (not cropped) on a white background.
+ */
+function Avatar({
+  photoUrl,
+  initial,
+  className,
+  contain,
+}: {
+  photoUrl?: string | null
+  initial: string
+  className: string
+  contain?: boolean
+}) {
   if (photoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photoUrl} alt="" className={`${className} rounded-full object-cover`} />
+    return (
+      <img
+        src={photoUrl}
+        alt=""
+        className={`${className} rounded-full ${contain ? 'object-contain bg-white' : 'object-cover'}`}
+      />
+    )
   }
   return (
     <span
@@ -108,7 +135,19 @@ export default function PartnerAccountMenu({
   }
 
   const fullName = me ? [me.firstName, me.lastName].filter(Boolean).join(' ') : ''
-  const initial = (me?.firstName || me?.email || '?').charAt(0).toUpperCase()
+  const isGroup = me?.accountType === 'group'
+  // Organizations show their name + logo; individuals show their name + photo.
+  const displayName = isGroup ? me?.organisationName || 'Organization' : fullName || 'Partner'
+  const avatarUrl = (isGroup ? me?.logoUrl : me?.photoUrl) ?? null
+  const initial = isGroup
+    ? (me?.organisationName || me?.email || '?')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((s) => s[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase() || '?'
+    : (me?.firstName || me?.email || '?').charAt(0).toUpperCase()
 
   // ---- Mobile ----
   if (variant === 'mobile') {
@@ -123,9 +162,9 @@ export default function PartnerAccountMenu({
     return (
       <div className="rounded-xl border border-gray-200 p-3">
         <div className="flex items-center gap-3 px-1 pb-3">
-          <Avatar photoUrl={me.photoUrl} initial={initial} className="h-9 w-9 shrink-0 text-sm" />
+          <Avatar photoUrl={avatarUrl} initial={initial} contain={isGroup} className="h-9 w-9 shrink-0 text-sm" />
           <div className="min-w-0">
-            <p className="truncate font-MonaSans text-sm font-semibold text-gray-900">{fullName || 'Partner'}</p>
+            <p className="truncate font-MonaSans text-sm font-semibold text-gray-900">{displayName}</p>
             <p className="truncate font-Montserrat text-xs text-gray-500">{me.email}</p>
           </div>
         </div>
@@ -169,7 +208,7 @@ export default function PartnerAccountMenu({
         title="You're on your dashboard"
         className="inline-flex rounded-full ring-2 ring-terracotta ring-offset-2 ring-offset-white"
       >
-        <Avatar photoUrl={me.photoUrl} initial={initial} className="h-9 w-9 text-sm" />
+        <Avatar photoUrl={avatarUrl} initial={initial} contain={isGroup} className="h-9 w-9 text-sm" />
       </span>
     )
   }
@@ -181,10 +220,10 @@ export default function PartnerAccountMenu({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={fullName || me.email}
+        title={displayName}
         className="rounded-full outline-none transition hover:ring-2 hover:ring-terracotta/30 focus-visible:ring-2 focus-visible:ring-terracotta/40"
       >
-        <Avatar photoUrl={me.photoUrl} initial={initial} className="h-9 w-9 text-sm" />
+        <Avatar photoUrl={avatarUrl} initial={initial} contain={isGroup} className="h-9 w-9 text-sm" />
       </button>
       {open && (
         <div
@@ -192,11 +231,9 @@ export default function PartnerAccountMenu({
           className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg"
         >
           <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta font-MonaSans text-sm font-bold text-white">
-              {initial}
-            </span>
+            <Avatar photoUrl={avatarUrl} initial={initial} contain={isGroup} className="h-9 w-9 shrink-0 text-sm" />
             <div className="min-w-0">
-              <p className="truncate font-MonaSans text-sm font-semibold text-gray-900">{fullName || 'Partner'}</p>
+              <p className="truncate font-MonaSans text-sm font-semibold text-gray-900">{displayName}</p>
               <p className="truncate font-Montserrat text-xs text-gray-500">{me.email}</p>
             </div>
           </div>
