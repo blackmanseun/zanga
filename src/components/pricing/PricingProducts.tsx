@@ -30,7 +30,7 @@ const products: Product[] = [
       'Fit engagements are priced according to the assessment pathway, number of candidates, roles and level of reporting required. Typical starting points include:',
     points: [
       'Leadership Competency Assessment — from $35 / person',
-      'Clarity 4D Personality Assessment — from $85 / person',
+      'Personality Assessment — from $85 / person',
       'Senior or leadership hiring — scoped according to assessment combination',
     ],
     cta: { label: 'Explore Fit by Zanga', href: '/products/fit-by-zanga' },

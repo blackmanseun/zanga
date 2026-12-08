@@ -157,14 +157,10 @@ export default function PricingSolutions() {
                                     ['Leadership Competency Assessment', 'Leadership', '$35 / person'],
                                     ['Zanga 360 Feedback Assessment', 'Leadership', '$120 / leader'],
                                     ['Leadership & Succession Analytics', 'Leadership', '$750 / project or cohort'],
-                                    ['Personality Assessment (Clarity 4D)', 'Psychometric', '$85 / person'],
+                                    ['Personality Assessment', 'Psychometric', '$85 / person'],
                                     ['Team Dynamics Map', 'Psychometric', '$120 / team'],
                                 ]}
                             />
-
-                            <p className="text-sm text-gray-500 font-Montserrat mt-4 italic">
-                                Clarity 4D is a licensed assessment instrument.
-                            </p>
 
                             <BestFor>
                                 leadership development, recruitment, role-fit decisions, talent reviews and succession
