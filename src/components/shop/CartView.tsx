@@ -171,18 +171,27 @@ export default function CartView() {
             </span>
           </div>
 
-          <button
-            type="button"
-            disabled
-            title="Checkout is wired up in Step 5 (DPO payment)."
-            className="mt-5 w-full cursor-not-allowed rounded-xl bg-gray-300 px-6 py-3.5 font-Montserrat text-sm font-semibold text-white"
-          >
-            Proceed to Checkout &rarr;
-          </button>
+          {unavailableCount > 0 ? (
+            <button
+              type="button"
+              disabled
+              title={`Some items aren't priced in ${currency}.`}
+              className="mt-5 w-full cursor-not-allowed rounded-xl bg-gray-300 px-6 py-3.5 font-Montserrat text-sm font-semibold text-white"
+            >
+              Proceed to Checkout &rarr;
+            </button>
+          ) : (
+            <Link
+              href="/shop/checkout"
+              className="mt-5 block w-full rounded-xl bg-terracotta px-6 py-3.5 text-center font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
+            >
+              Proceed to Checkout &rarr;
+            </Link>
+          )}
 
           <PaymentIcons />
           <p className="mt-3 text-center font-Montserrat text-xs text-gray-400">
-            Secure payment is added in the next release.
+            Secure payment powered by DPO.
           </p>
         </div>
 

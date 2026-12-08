@@ -123,6 +123,16 @@ export const Orders: CollectionConfig = {
       },
     },
     {
+      name: 'accessToken',
+      type: 'text',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Random secret in guest download links, so a guest can re-download from their receipt without logging in.',
+      },
+    },
+    {
       name: 'fulfilmentStatus',
       type: 'select',
       required: true,

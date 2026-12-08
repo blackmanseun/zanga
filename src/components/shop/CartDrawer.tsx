@@ -183,14 +183,24 @@ export default function CartDrawer() {
                 </span>
               </div>
 
-              <button
-                type="button"
-                disabled
-                title="Checkout is wired up in Step 5 (DPO payment)."
-                className="mb-2 w-full cursor-not-allowed rounded-xl bg-gray-300 px-6 py-3 font-Montserrat text-sm font-semibold text-white"
-              >
-                Proceed to Checkout &rarr;
-              </button>
+              {unavailableCount > 0 ? (
+                <button
+                  type="button"
+                  disabled
+                  title={`Some items aren't priced in ${currency}.`}
+                  className="mb-2 w-full cursor-not-allowed rounded-xl bg-gray-300 px-6 py-3 font-Montserrat text-sm font-semibold text-white"
+                >
+                  Proceed to Checkout &rarr;
+                </button>
+              ) : (
+                <Link
+                  href="/shop/checkout"
+                  onClick={closeCart}
+                  className="mb-2 block w-full rounded-xl bg-terracotta px-6 py-3 text-center font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
+                >
+                  Proceed to Checkout &rarr;
+                </Link>
+              )}
               <Link
                 href="/shop/cart"
                 onClick={closeCart}
@@ -199,7 +209,7 @@ export default function CartDrawer() {
                 View full cart
               </Link>
               <p className="mt-3 text-center font-Montserrat text-xs text-gray-400">
-                Secure checkout — coming in the next release.
+                Secure payment powered by DPO.
               </p>
             </footer>
           </>

@@ -415,6 +415,10 @@ export interface Partner {
   city?: string | null;
   country?: string | null;
   /**
+   * Cloudinary URL of the partner-uploaded profile picture (zanga-partners/avatars).
+   */
+  photoUrl?: string | null;
+  /**
    * Controls whether the partner can sign in. Only approved partners can log in.
    */
   status: 'pending' | 'approved' | 'suspended';
@@ -564,6 +568,10 @@ export interface Order {
    * DPO transaction token, used for server-side verification.
    */
   dpoToken?: string | null;
+  /**
+   * Random secret in guest download links, so a guest can re-download from their receipt without logging in.
+   */
+  accessToken?: string | null;
   fulfilmentStatus: 'pending' | 'delivered';
   updatedAt: string;
   createdAt: string;
@@ -894,6 +902,7 @@ export interface PartnersSelect<T extends boolean = true> {
   address?: T;
   city?: T;
   country?: T;
+  photoUrl?: T;
   status?: T;
   source?: T;
   updatedAt?: T;
@@ -969,6 +978,7 @@ export interface OrdersSelect<T extends boolean = true> {
   total?: T;
   paymentStatus?: T;
   dpoToken?: T;
+  accessToken?: T;
   fulfilmentStatus?: T;
   updatedAt?: T;
   createdAt?: T;
