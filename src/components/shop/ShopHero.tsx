@@ -19,7 +19,7 @@ export default function ShopHero() {
                     <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/80"/>
 
                     <div className="relative p-8">
-                        <h1 className="max-w-3xl font-MonaSans text-4xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+                        <h1 className="max-w-3xl font-MonaSans text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
                             Digital tools <br className="hidden md:block"/> and reports
                         </h1>
                         <div className="mt-6 flex max-w-xl items-start gap-3">
