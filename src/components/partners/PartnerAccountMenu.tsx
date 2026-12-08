@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 type Me = { firstName?: string; lastName?: string; email: string; photoUrl?: string | null }
 
@@ -58,6 +59,8 @@ export default function PartnerAccountMenu({
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const pathname = usePathname()
+  const onDashboard = pathname === '/partners/account'
 
   useEffect(() => {
     let active = true
@@ -126,13 +129,15 @@ export default function PartnerAccountMenu({
             <p className="truncate font-Montserrat text-xs text-gray-500">{me.email}</p>
           </div>
         </div>
-        <Link
-          href="/partners/account"
-          onClick={onNavigate}
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-Montserrat text-sm font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          <DashboardIcon /> Go to dashboard
-        </Link>
+        {!onDashboard && (
+          <Link
+            href="/partners/account"
+            onClick={onNavigate}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-Montserrat text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <DashboardIcon /> Go to dashboard
+          </Link>
+        )}
         <button
           type="button"
           onClick={signOut}
@@ -156,6 +161,19 @@ export default function PartnerAccountMenu({
       </Link>
     )
   }
+  // On the dashboard itself the dropdown is redundant — just show the avatar as the
+  // active page indicator (highlighted ring), with no menu.
+  if (onDashboard) {
+    return (
+      <span
+        title="You're on your dashboard"
+        className="inline-flex rounded-full ring-2 ring-terracotta ring-offset-2 ring-offset-white"
+      >
+        <Avatar photoUrl={me.photoUrl} initial={initial} className="h-9 w-9 text-sm" />
+      </span>
+    )
+  }
+
   return (
     <div className="relative" ref={ref}>
       <button
