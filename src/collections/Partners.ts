@@ -23,8 +23,24 @@ const ACTIVATION_EXPIRATION_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 export const Partners: CollectionConfig = {
   slug: 'partners',
   admin: {
-    useAsTitle: 'email',
-    defaultColumns: ['email', 'firstName', 'lastName', 'accountType', 'group', 'status', 'source', 'createdAt'],
+    // `label` is a maintained field (see beforeChange + the field def): the
+    // organisation name for groups, the contact's name for individuals. Using it
+    // as the title means a `group` relationship renders as "Lyncs Africa" instead
+    // of the group's email, and document titles read as names, not addresses.
+    useAsTitle: 'label',
+    // Keep search working across the obvious identifiers even though the title is
+    // now `label` (list search otherwise only covers useAsTitle).
+    listSearchableFields: ['label', 'organisationName', 'firstName', 'lastName', 'email'],
+    defaultColumns: [
+      'label',
+      'email',
+      'accountType',
+      'organisationName',
+      'group',
+      'status',
+      'source',
+      'createdAt',
+    ],
     group: 'Partners',
   },
   auth: {
@@ -41,6 +57,26 @@ export const Partners: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // Keep `label` (the admin title) in step with the account: the organisation
+    // name for a group, otherwise the contact person's name — falling back to the
+    // email. Merged with the existing doc so partial updates (e.g. just `status`)
+    // never blank it.
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const m = { ...(originalDoc ?? {}), ...(data ?? {}) } as {
+          accountType?: string
+          organisationName?: string
+          firstName?: string
+          lastName?: string
+          email?: string
+        }
+        const label =
+          m.accountType === 'group'
+            ? m.organisationName || m.email || ''
+            : [m.firstName, m.lastName].filter(Boolean).join(' ') || m.email || ''
+        return { ...data, label }
+      },
+    ],
     // Block sign-in until an admin has approved the account.
     beforeLogin: [
       async ({ user }) => {
@@ -96,6 +132,15 @@ export const Partners: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      // Admin display name — maintained by the beforeChange hook above (org name for
+      // groups, contact name for individuals). Read-only; drives useAsTitle, the
+      // "Name" column, and how a `group` relationship renders elsewhere.
+      name: 'label',
+      label: 'Name',
+      type: 'text',
+      admin: { readOnly: true, description: 'Auto-set: organisation name for groups, contact name otherwise.' },
+    },
     {
       name: 'firstName',
       type: 'text',

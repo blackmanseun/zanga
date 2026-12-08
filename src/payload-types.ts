@@ -405,6 +405,10 @@ export interface ScorecardResult {
  */
 export interface Partner {
   id: string;
+  /**
+   * Auto-set: organisation name for groups, contact name otherwise.
+   */
+  label?: string | null;
   firstName: string;
   lastName: string;
   /**
@@ -912,6 +916,7 @@ export interface ScorecardResultsSelect<T extends boolean = true> {
  * via the `definition` "partners_select".
  */
 export interface PartnersSelect<T extends boolean = true> {
+  label?: T;
   firstName?: T;
   lastName?: T;
   phone?: T;
