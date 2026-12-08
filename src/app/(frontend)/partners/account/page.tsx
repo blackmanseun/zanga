@@ -11,7 +11,10 @@ import PartnerPasswordForm from '@/components/partners/PartnerPasswordForm'
 import PartnerOrdersPreview from '@/components/partners/PartnerOrdersPreview'
 import GroupLogoUploader from '@/components/partners/GroupLogoUploader'
 import GroupCoaches from '@/components/partners/GroupCoaches'
+import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
 import type { Coach } from '@/partners/groupActions'
+
+const RESOURCE_PREVIEW_LIMIT = 4
 
 export const metadata = { title: 'Partner account — Zanga' }
 
@@ -94,6 +97,23 @@ export default async function PartnerAccountPage() {
       }
     })
   }
+
+  // A short preview of the partner's resources, gated by their own access. The
+  // full list lives at /resources ("View all").
+  const resourcesRes = await payload
+    .find({
+      collection: 'resources',
+      overrideAccess: false,
+      user,
+      depth: 1,
+      limit: RESOURCE_PREVIEW_LIMIT,
+      sort: '-createdAt',
+    })
+    .catch(() => ({ docs: [] as unknown[] }))
+  const previewResources = (resourcesRes.docs as unknown[] as ResourceDoc[]).map((r) => ({
+    ...r,
+    id: String(r.id),
+  }))
 
   const profile: PartnerProfile = {
     firstName: partner.firstName ?? '',
@@ -185,14 +205,34 @@ export default async function PartnerAccountPage() {
           </div>
         )}
 
-        {/* Quick actions */}
-        <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <ActionTile
-            href="/resources"
-            title="Partner resources"
-            description="Browse guides, playbooks and tools available to partners."
-            cta="Open resources"
-          />
+        {/* Partner resources — a preview, with a link to the full library */}
+        <div className="mb-8">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-MonaSans text-lg font-semibold text-gray-800">Partner resources</h2>
+            <Link
+              href="/resources"
+              className="font-Montserrat text-sm font-semibold text-terracotta hover:underline"
+            >
+              View all →
+            </Link>
+          </div>
+          {previewResources.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {previewResources.map((r) => (
+                <ResourceCard key={r.id} resource={r} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-8 text-center">
+              <p className="font-Montserrat text-sm text-gray-500">
+                No resources available yet — check back soon.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Shop — a product preview will replace this tile once the catalogue is live */}
+        <div className="mb-8">
           <ActionTile
             href="/shop"
             title="Shop"

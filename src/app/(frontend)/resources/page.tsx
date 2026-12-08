@@ -3,46 +3,14 @@ import Link from 'next/link'
 import { headers as nextHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import BoldZanga from '@/components/ui/BoldZanga'
 import ResourcesHero from '@/components/resources/ResourcesHero'
 import ResourcesCta from '@/components/resources/ResourcesCta'
 import ResourcePlaceholders from '@/components/resources/ResourcePlaceholders'
+import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
 
 export const metadata = { title: 'Resources — Zanga' }
 // Reads the signed-in user (to reveal partner-only resources), so never cache.
 export const dynamic = 'force-dynamic'
-
-type ResourceDoc = {
-  id: string
-  title: string
-  description?: string | null
-  accessLevel?: 'public' | 'partner-only' | string
-  category?: string | null
-  publishedAt?: string | null
-  file?: unknown
-}
-
-const iconFor = (category?: string | null) => {
-  const c = (category || '').toLowerCase()
-  if (/toolkit|template|playbook|workbook/.test(c)) return '🛠️'
-  if (/webinar|video|recording/.test(c)) return '🎥'
-  if (/case study|case-study/.test(c)) return '📁'
-  if (/report|data/.test(c)) return '📊'
-  return '📄'
-}
-
-const formatDate = (value?: string | null) => {
-  if (!value) return null
-  try {
-    return new Date(value).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
-  } catch {
-    return null
-  }
-}
 
 export default async function ResourcesPage({
   searchParams,
@@ -135,51 +103,9 @@ export default async function ResourcesPage({
             <ResourcePlaceholders />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-              {visible.map((r) => {
-                const date = formatDate(r.publishedAt)
-                const isPartnerOnly = r.accessLevel === 'partner-only'
-                return (
-                  <div
-                    key={r.id}
-                    className="flex gap-5 p-7 bg-gray-50 rounded-xl border border-gray-100 hover:shadow-md transition-shadow"
-                  >
-                    <div className="text-4xl shrink-0">{iconFor(r.category)}</div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        {r.category ? (
-                          <span className="text-highlight text-xs font-semibold uppercase tracking-wider font-Montserrat">
-                            {r.category}
-                          </span>
-                        ) : null}
-                        {isPartnerOnly ? (
-                          <span className="bg-olive/15 text-olive-dark text-xs font-semibold px-2 py-0.5 rounded-full font-Montserrat">
-                            Partner only
-                          </span>
-                        ) : null}
-                      </div>
-                      <h3 className="text-gray-900 font-bold mb-2 font-MonaSans leading-snug">
-                        {r.title}
-                      </h3>
-                      {r.description ? (
-                        <p className="text-gray-500 text-sm leading-relaxed mb-4 font-Montserrat">
-                          <BoldZanga text={r.description} />
-                        </p>
-                      ) : null}
-                      <div className="flex items-center justify-between gap-3">
-                        <a
-                          href={`/resources/${r.id}/download`}
-                          className="text-highlight text-sm font-semibold hover:underline font-Montserrat"
-                        >
-                          Download →
-                        </a>
-                        {date ? (
-                          <span className="text-gray-400 text-xs font-Montserrat">{date}</span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
+              {visible.map((r) => (
+                <ResourceCard key={r.id} resource={r} />
+              ))}
             </div>
           )}
         </div>
