@@ -31,7 +31,11 @@ const resetLink = (token: string) => partnerUrl(`/partners/reset/${token}`)
  * Self-serve partner signup. Always creates the account as `pending` /
  * `self-signup` regardless of any submitted status, and runs with
  * overrideAccess because the `partners` collection forbids open creation.
- * An admin must approve the account before the partner can sign in.
+ *
+ * No password is collected here: an admin must approve the account first, and on
+ * approval the partner is emailed a one-time activation link to set their own
+ * password (same flow as migrated partners). See the approval hook in
+ * src/collections/Partners.ts.
  */
 export async function registerPartner(formData: FormData): Promise<AuthResult> {
   if (isBot(formData)) return { ok: true }
@@ -41,17 +45,9 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
   const email = text(formData, 'email').toLowerCase()
   const phone = optional(text(formData, 'phone'))
   const country = optional(text(formData, 'country'))
-  const password = text(formData, 'password')
-  const confirm = text(formData, 'confirmPassword')
 
   if (!firstName || !lastName || !email) {
     return { ok: false, error: 'Please provide your first name, last name and email.' }
-  }
-  if (password.length < MIN_PASSWORD) {
-    return { ok: false, error: `Password must be at least ${MIN_PASSWORD} characters.` }
-  }
-  if (password !== confirm) {
-    return { ok: false, error: 'The two passwords do not match.' }
   }
 
   const EXISTS_ERROR =
@@ -83,7 +79,6 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
         email,
         phone,
         country,
-        password,
         status: 'pending',
         source: 'self-signup',
       },
@@ -119,7 +114,8 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
 
   return {
     ok: true,
-    message: 'Thanks for signing up. Your account is pending approval — we’ll email you once it’s been reviewed.',
+    message:
+      'Thanks for signing up. Your account is pending approval — once it’s approved, we’ll email you a link to set your password and sign in.',
   }
 }
 

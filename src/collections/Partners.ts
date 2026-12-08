@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
-import { sendApprovalEmail } from '../email/partnerEmails'
+import { sendActivationEmail } from '../email/partnerEmails'
 import { partnerUrl } from '../lib/siteUrl'
 
-const loginUrl = () => partnerUrl('/partners/login')
+const activationLink = (token: string) => partnerUrl(`/partners/activate/${token}`)
+const ACTIVATION_EXPIRATION_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
 /**
  * Partner accounts — a SEPARATE auth collection from admin `users`, so partners
@@ -51,11 +52,12 @@ export const Partners: CollectionConfig = {
         }
       },
     ],
-    // Email the partner when an admin approves a previously-pending account.
-    // Migrated accounts are created already-approved and get an activation email
+    // When an admin approves a previously-pending (self-signup) account, email the
+    // partner a one-time activation link to set their own password and sign in.
+    // Migrated accounts are created already-approved and get their activation email
     // from the import script instead, so only approval transitions fire here.
     afterChange: [
-      async ({ doc, previousDoc, operation }) => {
+      async ({ doc, previousDoc, operation, req }) => {
         const becameApproved =
           operation === 'update' &&
           (previousDoc as { status?: string })?.status !== 'approved' &&
@@ -63,7 +65,23 @@ export const Partners: CollectionConfig = {
         if (!becameApproved) return
         const partner = doc as { email?: string; firstName?: string }
         if (!partner.email) return
-        await sendApprovalEmail({ to: partner.email, firstName: partner.firstName, loginUrl: loginUrl() })
+        try {
+          // forgotPassword issues the reset/activation token; we send our own email.
+          const token = await req.payload.forgotPassword({
+            collection: 'partners',
+            data: { email: partner.email },
+            disableEmail: true,
+            expiration: ACTIVATION_EXPIRATION_MS,
+          })
+          await sendActivationEmail({
+            to: partner.email,
+            firstName: partner.firstName,
+            link: activationLink(token),
+          })
+        } catch (error) {
+          // Never fail the admin's save because an email couldn't be sent.
+          console.error(`Partner approval: activation email failed for ${partner.email}`, error)
+        }
       },
     ],
   },

@@ -91,18 +91,6 @@ export function sendResetEmail(args: { to: string; firstName?: string; link: str
   })
 }
 
-/** A pending self-signup has been approved by an admin. */
-export function sendApprovalEmail(args: { to: string; firstName?: string; loginUrl: string }): Promise<SendEmailResult> {
-  const content = `${heading('Your account is approved')}${greeting(args.firstName)}
-    ${para('Good news — your Zanga partner account has been approved. You can now sign in and access partner resources and the shop.')}
-    ${button(args.loginUrl, 'Sign in')}`
-  return sendEmail({
-    to: args.to,
-    subject: 'Your Zanga partner account is approved',
-    html: layout(content, 'Your Zanga partner account has been approved — sign in now.'),
-  })
-}
-
 export type ReceiptItem = { title: string; amount: number; downloadUrl: string }
 
 /** Order confirmation + download links, sent after a verified shop payment. */

@@ -16,7 +16,15 @@ export default function PartnerSignupForm() {
   }
 
   if (submitted) {
-    return <SuccessMessage title="Thanks for signing up" message={message || 'Your account is pending approval.'} />
+    return (
+      <SuccessMessage
+        title="Thanks for signing up"
+        message={
+          message ||
+          'Your account is pending approval. Once it’s approved, we’ll email you a link to set your password and sign in.'
+        }
+      />
+    )
   }
 
   return (
@@ -42,17 +50,10 @@ export default function PartnerSignupForm() {
           <input id="su-country" name="country" type="text" autoComplete="country-name" className={inputClasses} />
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="su-password" className={labelClasses}>Password<Required /></label>
-          <input id="su-password" name="password" type="password" required minLength={8} autoComplete="new-password" className={inputClasses} />
-          <p className="text-gray-400 text-xs font-Montserrat mt-1.5">At least 8 characters.</p>
-        </div>
-        <div>
-          <label htmlFor="su-confirm" className={labelClasses}>Confirm password<Required /></label>
-          <input id="su-confirm" name="confirmPassword" type="password" required minLength={8} autoComplete="new-password" className={inputClasses} />
-        </div>
-      </div>
+      <p className="text-gray-500 text-xs font-Montserrat">
+        No password needed yet — once your account is approved, we’ll email you a secure link to set
+        one and sign in.
+      </p>
       <HoneypotField />
       <FormError message={error} />
       <button
