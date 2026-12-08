@@ -252,6 +252,7 @@ const navItems: NavItem[] = [
       ],
     },
   },
+  { type: 'link', label: 'Resources', href: '/resources' },
   { type: 'link', label: 'Shop', href: '/shop' },
   { type: 'link', label: 'About', href: '/about', hidden: true },
 ]
