@@ -156,7 +156,6 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  { type: 'link', label: 'Pricing', href: '/pricing' },
   {
     type: 'mega',
     label: 'Partners',
@@ -230,6 +229,7 @@ const navItems: NavItem[] = [
     },
   },
   { type: 'link', label: 'Shop', href: '/shop' },
+  { type: 'link', label: 'Pricing', href: '/pricing' },
 ]
 
 type NavButton = SimpleLink & {

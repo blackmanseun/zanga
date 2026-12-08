@@ -52,7 +52,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <section className="bg-white px-4 py-14 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-7xl">
         <Link
           href="/shop"
           className="mb-8 inline-flex items-center gap-1.5 font-Montserrat text-sm text-gray-500 transition-colors hover:text-terracotta"
