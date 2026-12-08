@@ -78,7 +78,7 @@ export default buildConfig({
     user: Users.slug,
     theme: 'light',
     meta: {
-      titleSuffix: '- Zanga CMS',
+      titleSuffix: '- Zanga portal',
       icons: [{ rel: 'icon', type: 'image/png', url: '/images/zanga-logo.png' }],
     },
     components: {

@@ -9,7 +9,7 @@ export function LoginHeading() {
   return (
     <div className="zanga-login-heading">
       <h1>Welcome back</h1>
-      <p>Sign in to the Zanga CMS.</p>
+      <p>Sign in to the Zanga portal.</p>
     </div>
   )
 }
