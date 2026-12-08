@@ -4,6 +4,9 @@ import { headers as nextHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import BoldZanga from '@/components/ui/BoldZanga'
+import ResourcesHero from '@/components/resources/ResourcesHero'
+import ResourcesCta from '@/components/resources/ResourcesCta'
+import ResourcePlaceholders from '@/components/resources/ResourcePlaceholders'
 
 export const metadata = { title: 'Resources — Zanga' }
 // Reads the signed-in user (to reveal partner-only resources), so never cache.
@@ -84,20 +87,7 @@ export default async function ResourcesPage({
   return (
     <>
       {/* Hero */}
-      <section className="bg-primary text-white py-24 px-4">
-        <div className="max-w-7xl mx-auto">
-          <span className="text-highlight text-sm uppercase tracking-widest font-Montserrat font-semibold">
-            Resources
-          </span>
-          <h1 className="text-4xl md:text-6xl font-bold mt-4 mb-6 font-MonaSans leading-tight max-w-3xl">
-            Tools and knowledge for African leaders
-          </h1>
-          <p className="text-gray-300 text-lg max-w-2xl font-Montserrat leading-relaxed">
-            Download whitepapers, case studies, toolkits, and more — free for leaders and HR
-            professionals committed to building stronger organisations.
-          </p>
-        </div>
-      </section>
+      <ResourcesHero />
 
       {/* Category filter */}
       {categories.length > 0 && (
@@ -139,15 +129,10 @@ export default async function ResourcesPage({
       )}
 
       {/* Resources grid */}
-      <section className="py-16 px-4 bg-white">
+      <section id="resources" className="scroll-mt-24 py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           {visible.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-gray-500 font-Montserrat">
-                No resources are available{activeCategory ? ' in this category' : ''} yet. Please
-                check back soon.
-              </p>
-            </div>
+            <ResourcePlaceholders />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               {visible.map((r) => {
@@ -201,26 +186,7 @@ export default async function ResourcesPage({
       </section>
 
       {/* CTA */}
-      <section className="py-16 px-4 bg-secondary text-white text-center">
-        <div className="max-w-3xl mx-auto">
-          <span className="text-highlight text-sm uppercase tracking-widest font-Montserrat font-semibold">
-            Can't find what you need?
-          </span>
-          <h2 className="text-3xl font-bold mt-3 mb-4 font-MonaSans">
-            Talk to a <strong>Zanga</strong> Advisor
-          </h2>
-          <p className="text-gray-400 mb-8 font-Montserrat">
-            Our team can point you to the right resources or create bespoke content for your
-            organisation's specific needs.
-          </p>
-          <Link
-            href="/contact"
-            className="bg-highlight text-white px-8 py-4 rounded-md font-bold hover:bg-highlight/85 transition-colors font-Montserrat inline-block"
-          >
-            Get in Touch
-          </Link>
-        </div>
-      </section>
+      <ResourcesCta />
     </>
   )
 }
