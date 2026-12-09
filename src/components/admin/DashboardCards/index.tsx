@@ -38,7 +38,7 @@ export async function DashboardCards({ payload }: ServerProps) {
 
   const cards: Card[] = [
     { label: 'Partners awaiting approval', count: pending, href: '/admin/partner-approvals', highlight: true },
-    { label: 'Partners', count: partners, href: '/admin/collections/partners' },
+    { label: 'Partners', count: partners, href: '/admin/partners-list' },
     { label: 'Organizations', count: organizations, href: '/admin/organizations' },
     { label: 'Orders', count: orders, href: '/admin/collections/orders' },
     { label: 'Demo requests', count: demos, href: '/admin/collections/demo-requests' },
