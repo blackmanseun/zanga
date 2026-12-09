@@ -2,9 +2,13 @@
 
 import React from 'react'
 import { useShop } from './ShopProvider'
-import type { Currency } from './shopTypes'
+import { isCurrencyEnabled, type Currency } from './shopTypes'
 
-/** Global currency selector. One currency applies to the whole cart/order. */
+/**
+ * Global currency selector. One currency applies to the whole cart/order.
+ * Only enabled currencies (USD at launch) can be chosen; the rest are shown
+ * greyed-out with a "soon" hint until local pricing + DPO support are ready.
+ */
 export default function CurrencySelect({ className = '' }: { className?: string }) {
   const { currency, currencies, setCurrency } = useShop()
 
@@ -17,11 +21,14 @@ export default function CurrencySelect({ className = '' }: { className?: string 
         className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-Montserrat text-gray-900 focus:border-terracotta focus:outline-none focus:ring-1 focus:ring-terracotta"
         aria-label="Select currency"
       >
-        {currencies.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
+        {currencies.map((c) => {
+          const enabled = isCurrencyEnabled(c)
+          return (
+            <option key={c} value={c} disabled={!enabled}>
+              {enabled ? c : `${c} — soon`}
+            </option>
+          )
+        })}
       </select>
     </label>
   )

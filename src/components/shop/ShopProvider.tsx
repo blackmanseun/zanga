@@ -5,6 +5,7 @@ import {
   CURRENCIES,
   DEFAULT_CURRENCY,
   amountIn,
+  isCurrencyEnabled,
   type CartItem,
   type Currency,
   type ShopProduct,
@@ -55,8 +56,10 @@ export default function ShopProvider({ children }: { children: React.ReactNode }
   // Load persisted state after mount.
   useEffect(() => {
     try {
+      // Only restore a currency that is still selectable (a previously saved,
+      // now-disabled currency falls back to the default).
       const savedCurrency = window.localStorage.getItem(CURRENCY_KEY)
-      if (isCurrency(savedCurrency)) setCurrencyState(savedCurrency)
+      if (isCurrency(savedCurrency) && isCurrencyEnabled(savedCurrency)) setCurrencyState(savedCurrency)
 
       const savedCart = window.localStorage.getItem(CART_KEY)
       if (savedCart) {
@@ -88,7 +91,10 @@ export default function ShopProvider({ children }: { children: React.ReactNode }
     }
   }, [items, hydrated])
 
-  const setCurrency = useCallback((c: Currency) => setCurrencyState(c), [])
+  // Guard against selecting a disabled ("coming soon") currency.
+  const setCurrency = useCallback((c: Currency) => {
+    if (isCurrencyEnabled(c)) setCurrencyState(c)
+  }, [])
 
   const addItem = useCallback((product: ShopProduct) => {
     setItems((prev) => {
