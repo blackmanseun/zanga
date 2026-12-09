@@ -88,7 +88,10 @@ export default buildConfig({
         Icon: '@/components/admin/Icon#Icon',
       },
       afterNavLinks: ['@/components/admin/NavLinks#NavLinks'],
-      beforeDashboard: ['@/components/admin/DashboardCards#DashboardCards'],
+      beforeDashboard: [
+        '@/components/admin/DashboardCards#DashboardCards',
+        '@/components/admin/DashboardPartnersGroup#DashboardPartnersGroup',
+      ],
       beforeLogin: ['@/components/admin/LoginHeading#LoginHeading'],
       providers: ['@/components/admin/AuthChrome#AuthChrome'],
       views: {
@@ -99,6 +102,22 @@ export default buildConfig({
         catalogue: {
           Component: '@/components/admin/Catalogue#Catalogue',
           path: '/catalogue',
+        },
+        bulkImport: {
+          Component: '@/components/admin/BulkImport#BulkImport',
+          path: '/bulk-import',
+        },
+        organizations: {
+          Component: '@/components/admin/Organizations#Organizations',
+          path: '/organizations',
+        },
+        addPartner: {
+          Component: '@/components/admin/AddPartner#AddPartner',
+          path: '/add-partner',
+        },
+        partnersManage: {
+          Component: '@/components/admin/Partners#PartnersManage',
+          path: '/partners-list',
         },
       },
     },

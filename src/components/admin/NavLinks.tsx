@@ -11,6 +11,10 @@ import { usePathname } from 'next/navigation'
  */
 const LINKS: { href: string; label: string }[] = [
   { href: '/admin/partner-approvals', label: 'Partner approvals' },
+  { href: '/admin/partners-list', label: 'Manage partners' },
+  { href: '/admin/organizations', label: 'Organizations' },
+  { href: '/admin/add-partner', label: 'Add partner' },
+  { href: '/admin/bulk-import', label: 'Bulk import' },
   { href: '/admin/catalogue', label: 'Catalogue manager' },
 ]
 

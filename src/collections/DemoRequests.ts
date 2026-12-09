@@ -8,6 +8,9 @@ export const DemoRequests: CollectionConfig = {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'email', 'explore', 'organisationSize', 'status', 'createdAt'],
     group: 'Submissions',
+    components: {
+      beforeListTable: ['@/components/admin/DemoRequestsExport#DemoRequestsExport'],
+    },
   },
   access: submissionAccess,
   fields: [

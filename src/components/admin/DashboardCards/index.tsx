@@ -28,9 +28,10 @@ export async function DashboardCards({ payload }: ServerProps) {
     }
   }
 
-  const [pending, partners, orders, demos] = await Promise.all([
+  const [pending, partners, organizations, orders, demos] = await Promise.all([
     safeCount('partners', { status: { equals: 'pending' } }),
-    safeCount('partners'),
+    safeCount('partners', { accountType: { equals: 'individual' } }),
+    safeCount('partners', { accountType: { equals: 'group' } }),
     safeCount('orders'),
     safeCount('demo-requests'),
   ])
@@ -38,6 +39,7 @@ export async function DashboardCards({ payload }: ServerProps) {
   const cards: Card[] = [
     { label: 'Partners awaiting approval', count: pending, href: '/admin/partner-approvals', highlight: true },
     { label: 'Partners', count: partners, href: '/admin/collections/partners' },
+    { label: 'Organizations', count: organizations, href: '/admin/organizations' },
     { label: 'Orders', count: orders, href: '/admin/collections/orders' },
     { label: 'Demo requests', count: demos, href: '/admin/collections/demo-requests' },
   ]

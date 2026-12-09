@@ -42,6 +42,14 @@ export const Partners: CollectionConfig = {
       'createdAt',
     ],
     group: 'Partners',
+    // Organizations (groups) are managed in the custom "Organizations" view, so
+    // the Partners list shows only individual partners.
+    baseListFilter: () => ({ accountType: { equals: 'individual' } }),
+    // Hidden from the nav/dashboard: the "Partners" group on the dashboard is
+    // rendered by DashboardPartnersGroup, whose cards point to the custom
+    // Partners (/admin/partners-list) and Organizations views instead of this
+    // raw collection list. The collection and its routes still work.
+    hidden: true,
   },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7, // 7 days
@@ -197,7 +205,8 @@ export const Partners: CollectionConfig = {
       },
       admin: {
         position: 'sidebar',
-        description: 'A Group manages coaches and has a logo. A coach is an Individual linked to a Group.',
+        readOnly: true,
+        description: 'A Group manages coaches and has a logo. A coach is an Individual linked to a Group. Set at creation; not editable here.',
       },
     },
     {
@@ -234,8 +243,9 @@ export const Partners: CollectionConfig = {
       type: 'text',
       admin: {
         position: 'sidebar',
+        readOnly: true,
         condition: (data) => data?.accountType === 'group',
-        description: 'Cloudinary URL of the Group logo (set on the group dashboard).',
+        description: 'Cloudinary URL of the Group logo (set on the group dashboard). Not editable here.',
       },
     },
     // --- Lifecycle (admin-controlled) ---
@@ -275,6 +285,7 @@ export const Partners: CollectionConfig = {
       },
       admin: {
         position: 'sidebar',
+        readOnly: true,
       },
     },
   ],

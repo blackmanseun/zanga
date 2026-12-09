@@ -425,7 +425,7 @@ export interface Partner {
    */
   photoUrl?: string | null;
   /**
-   * A Group manages coaches and has a logo. A coach is an Individual linked to a Group.
+   * A Group manages coaches and has a logo. A coach is an Individual linked to a Group. Set at creation; not editable here.
    */
   accountType: 'individual' | 'group';
   /**
@@ -437,7 +437,7 @@ export interface Partner {
    */
   group?: (string | null) | Partner;
   /**
-   * Cloudinary URL of the Group logo (set on the group dashboard).
+   * Cloudinary URL of the Group logo (set on the group dashboard). Not editable here.
    */
   logoUrl?: string | null;
   /**
