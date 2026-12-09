@@ -4,6 +4,8 @@ import React, { useState, useTransition } from 'react'
 import { setPartnerStatus } from '@/partners/adminActions'
 import { listCoachesForGroup, type CoachListRow } from '@/partners/importActions'
 import PartnerEditPanel, { type GroupOption } from '@/components/admin/shared/PartnerEditPanel'
+import AddOrganizationPanel, { type NewOrg } from './AddOrganizationPanel'
+import AddCoachPanel, { type NewCoach } from './AddCoachPanel'
 
 export type OrgRow = {
   id: string
@@ -51,10 +53,23 @@ export default function OrganizationsTable({ rows: initial }: { rows: OrgRow[] }
   const [loadingCoaches, setLoadingCoaches] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [addOrgOpen, setAddOrgOpen] = useState(false)
+  const [addCoachOpen, setAddCoachOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
 
   const groupOptions: GroupOption[] = rows.map((r) => ({ id: r.id, name: r.name, email: r.email }))
+
+  const onOrgCreated = (o: NewOrg) => setRows((prev) => [o, ...prev])
+
+  const onCoachCreated = (c: NewCoach) => {
+    setRows((prev) => prev.map((r) => (r.id === c.groupId ? { ...r, coachCount: r.coachCount + 1 } : r)))
+    setCoachesByOrg((prev) =>
+      prev[c.groupId]
+        ? { ...prev, [c.groupId]: [...prev[c.groupId], { id: c.id, name: c.name, email: c.email, status: c.status }] }
+        : prev,
+    )
+  }
 
   // Patch the row (org or coach) after an edit saves.
   const onSaved = (res: { id: string; name: string; status: string }) => {
@@ -115,14 +130,23 @@ export default function OrganizationsTable({ rows: initial }: { rows: OrgRow[] }
     })
   }
 
-  if (!rows.length) {
-    return <p style={{ color: 'var(--theme-elevation-500)' }}>No organizations yet. Add one from “Add organization”.</p>
-  }
-
   return (
     <div style={{ marginTop: '1.75rem' }}>
       {error ? <p style={{ color: 'var(--theme-error-500)' }}>{error}</p> : null}
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+
+      <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.25rem' }}>
+        <button className="btn btn--style-primary btn--size-small" onClick={() => setAddOrgOpen(true)} style={{ margin: 0 }}>
+          + Add organization
+        </button>
+        <button className="btn btn--style-secondary btn--size-small" onClick={() => setAddCoachOpen(true)} style={{ margin: 0 }}>
+          + Add a coach
+        </button>
+      </div>
+
+      {rows.length === 0 ? (
+        <p style={{ color: 'var(--theme-elevation-500)' }}>No organizations yet. Use “+ Add organization”.</p>
+      ) : (
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
             <th style={th}>Organisation</th>
@@ -219,7 +243,8 @@ export default function OrganizationsTable({ rows: initial }: { rows: OrgRow[] }
             )
           })}
         </tbody>
-      </table>
+        </table>
+      )}
 
       {editingId ? (
         <PartnerEditPanel
@@ -228,6 +253,12 @@ export default function OrganizationsTable({ rows: initial }: { rows: OrgRow[] }
           onClose={() => setEditingId(null)}
           onSaved={onSaved}
         />
+      ) : null}
+
+      {addOrgOpen ? <AddOrganizationPanel onClose={() => setAddOrgOpen(false)} onCreated={onOrgCreated} /> : null}
+
+      {addCoachOpen ? (
+        <AddCoachPanel groups={groupOptions} onClose={() => setAddCoachOpen(false)} onCreated={onCoachCreated} />
       ) : null}
     </div>
   )
