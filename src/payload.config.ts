@@ -11,6 +11,7 @@ import { Authors } from './collections/Authors'
 import { Categories } from './collections/Categories'
 import { ContactEnquiries } from './collections/ContactEnquiries'
 import { DemoRequests } from './collections/DemoRequests'
+import { Insights } from './collections/Insights'
 import { Media } from './collections/Media'
 import { Orders } from './collections/Orders'
 import { PartnerApplications } from './collections/PartnerApplications'
@@ -114,6 +115,7 @@ export default buildConfig({
     ScorecardResults,
     Partners,
     Resources,
+    Insights,
     Products,
     Orders,
     ProtectedMedia,

@@ -40,15 +40,14 @@ export default async function ResourcesPage({
     id: String(r.id),
   }))
 
-  // Category chips with counts, derived from what this viewer can actually see.
-  const counts = new Map<string, number>()
-  for (const r of all) {
-    const c = (r.category || '').trim()
-    if (c) counts.set(c, (counts.get(c) || 0) + 1)
-  }
-  const categories = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  // Categories present on what this viewer can actually see, for the filter chips.
+  const categories = Array.from(
+    new Set(all.map((r) => (r.category || '').trim()).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b))
 
-  const visible = activeCategory
+  // Only filter when the active category actually exists (ignore stale/bad params).
+  const filterActive = activeCategory ? categories.includes(activeCategory) : false
+  const visible = filterActive
     ? all.filter((r) => (r.category || '').trim() === activeCategory)
     : all
 
@@ -57,47 +56,22 @@ export default async function ResourcesPage({
       {/* Hero */}
       <ResourcesHero />
 
-      {/* Category filter */}
-      {categories.length > 0 && (
-        <section className="border-b border-gray-200 bg-white sticky top-16 z-40">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex gap-6 overflow-x-auto py-4">
-              <Link
-                href="/resources"
-                className={`whitespace-nowrap text-sm font-semibold pb-1 border-b-2 font-Montserrat transition-colors flex items-center gap-1.5 ${
-                  !activeCategory
-                    ? 'border-highlight text-highlight'
-                    : 'border-transparent text-gray-500 hover:text-gray-900'
-                }`}
-              >
-                All Resources
-                <span className="text-xs font-normal bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">
-                  {all.length}
-                </span>
-              </Link>
-              {categories.map(([cat, count]) => (
-                <Link
-                  key={cat}
-                  href={`/resources?category=${encodeURIComponent(cat)}`}
-                  className={`whitespace-nowrap text-sm font-semibold pb-1 border-b-2 font-Montserrat transition-colors flex items-center gap-1.5 ${
-                    activeCategory === cat
-                      ? 'border-highlight text-highlight'
-                      : 'border-transparent text-gray-500 hover:text-gray-900'
-                  }`}
-                >
-                  {cat}
-                  <span className="text-xs font-normal bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">
-                    {count}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Resources grid */}
       <section id="resources" className="scroll-mt-24 py-16 px-4 bg-white">
+        {categories.length > 0 ? (
+          <div className="mx-auto mb-10 max-w-7xl flex flex-wrap gap-2">
+            <CategoryChip label="All" href="/resources" active={!filterActive} />
+            {categories.map((c) => (
+              <CategoryChip
+                key={c}
+                label={c}
+                href={`/resources?category=${encodeURIComponent(c)}`}
+                active={filterActive && activeCategory === c}
+              />
+            ))}
+          </div>
+        ) : null}
+
         <div className="max-w-7xl mx-auto">
           {visible.length === 0 ? (
             <ResourcePlaceholders />
@@ -114,5 +88,21 @@ export default async function ResourcesPage({
       {/* CTA */}
       <ResourcesCta />
     </>
+  )
+}
+
+function CategoryChip({ label, href, active }: { label: string; href: string; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      className={`rounded-full border px-4 py-1.5 font-Montserrat text-sm font-medium transition-colors ${
+        active
+          ? 'border-terracotta bg-terracotta text-white'
+          : 'border-gray-200 bg-white text-gray-600 hover:border-terracotta hover:text-terracotta'
+      }`}
+    >
+      {label}
+    </Link>
   )
 }

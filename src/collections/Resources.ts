@@ -32,6 +32,14 @@ export const Resources: CollectionConfig = {
       type: 'textarea',
     },
     {
+      name: 'sharing',
+      type: 'text',
+      admin: {
+        description:
+          "Onward-sharing guidance for coaches (e.g. 'Share with clients', 'Coach only — confidential'). Not a visibility control; it is shown as a note on the resource.",
+      },
+    },
+    {
       name: 'accessLevel',
       type: 'select',
       required: true,

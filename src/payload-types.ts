@@ -78,6 +78,7 @@ export interface Config {
     'scorecard-results': ScorecardResult;
     partners: Partner;
     resources: Resource;
+    insights: Insight;
     products: Product;
     orders: Order;
     'protected-media': ProtectedMedia;
@@ -101,6 +102,7 @@ export interface Config {
     'scorecard-results': ScorecardResultsSelect<false> | ScorecardResultsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    insights: InsightsSelect<false> | InsightsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     'protected-media': ProtectedMediaSelect<false> | ProtectedMediaSelect<true>;
@@ -471,6 +473,10 @@ export interface Resource {
   title: string;
   description?: string | null;
   /**
+   * Onward-sharing guidance for coaches (e.g. 'Share with clients', 'Coach only — confidential'). Not a visibility control; it is shown as a note on the resource.
+   */
+  sharing?: string | null;
+  /**
    * Partner-only resources are invisible to non-partners.
    */
   accessLevel: 'public' | 'partner-only';
@@ -503,6 +509,32 @@ export interface ProtectedMedia {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Public thought-leadership publications — free to download.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights".
+ */
+export interface Insight {
+  id: string;
+  title: string;
+  /**
+   * Short summary shown on the insight card.
+   */
+  excerpt?: string | null;
+  /**
+   * e.g. Leadership, Research, Industry News. Drives the filter chips on /insights.
+   */
+  category?: string | null;
+  author?: string | null;
+  /**
+   * The downloadable document (PDF, slides, etc.).
+   */
+  file: string | ProtectedMedia;
+  publishedDate?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -707,6 +739,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'resources';
         value: string | Resource;
+      } | null)
+    | ({
+        relationTo: 'insights';
+        value: string | Insight;
       } | null)
     | ({
         relationTo: 'products';
@@ -954,10 +990,25 @@ export interface PartnersSelect<T extends boolean = true> {
 export interface ResourcesSelect<T extends boolean = true> {
   title?: T;
   description?: T;
+  sharing?: T;
   accessLevel?: T;
   file?: T;
   category?: T;
   publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights_select".
+ */
+export interface InsightsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  category?: T;
+  author?: T;
+  file?: T;
+  publishedDate?: T;
   updatedAt?: T;
   createdAt?: T;
 }
