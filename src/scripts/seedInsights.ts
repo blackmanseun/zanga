@@ -131,7 +131,7 @@ if (mode === 'cleanup') {
       })
       await payload.create({
         collection: 'insights',
-        data: { title: item.title, file: media.id as string },
+        data: { title: item.title, file: media.id as string, accessLevel: 'public' },
         overrideAccess: true,
       })
       created++

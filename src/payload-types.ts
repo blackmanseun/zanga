@@ -344,6 +344,11 @@ export interface ContactEnquiry {
 export interface ReportRequest {
   id: string;
   email: string;
+  /**
+   * Captured when the request comes from a gated download form.
+   */
+  name?: string | null;
+  organisation?: string | null;
   report: string;
   status: 'pending' | 'sent';
   updatedAt: string;
@@ -535,6 +540,10 @@ export interface Insight {
    * Partner-only insights are locked to approved partners on the page and the download link.
    */
   accessLevel: 'public' | 'partner-only';
+  /**
+   * Require an email (lead capture) before download. The visitor fills a short form; the lead is saved to Report Requests and pushed to Odoo CRM, then the download unlocks. Best left off for partner-only insights.
+   */
+  leadGated?: boolean | null;
   /**
    * Optional sharing note shown on the insight (e.g. 'For partner reference only. Please do not share outside the portal.').
    */
@@ -962,6 +971,8 @@ export interface ContactEnquiriesSelect<T extends boolean = true> {
  */
 export interface ReportRequestsSelect<T extends boolean = true> {
   email?: T;
+  name?: T;
+  organisation?: T;
   report?: T;
   status?: T;
   updatedAt?: T;
@@ -1051,6 +1062,7 @@ export interface InsightsSelect<T extends boolean = true> {
   description?: T;
   category?: T;
   accessLevel?: T;
+  leadGated?: T;
   sharing?: T;
   file?: T;
   buttonLabel?: T;
