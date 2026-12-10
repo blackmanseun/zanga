@@ -619,7 +619,7 @@ export interface Product {
    * One row per currency. One currency is charged per order.
    */
   prices: {
-    currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
+    currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
     amount: number;
     id?: string | null;
   }[];
@@ -658,11 +658,11 @@ export interface Order {
      * Snapshot of the product title at purchase.
      */
     title: string;
-    currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
+    currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
     amount: number;
     id?: string | null;
   }[];
-  currency: 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR';
+  currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
   total: number;
   paymentStatus: 'pending' | 'paid' | 'failed';
   /**

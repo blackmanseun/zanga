@@ -22,22 +22,19 @@ export type CartItem = {
   prices: PriceRow[]
 }
 
-/** The currencies shown in the selector, mirroring src/collections/shopFields.ts. */
-export const CURRENCIES = ['USD', 'ZMW', 'AED', 'UGX', 'KES', 'GBP', 'EUR'] as const
-export type Currency = (typeof CURRENCIES)[number]
+// The currency list, enablement and metadata live in one place (the 2027 spec).
+export {
+  CURRENCY_INFO,
+  ENABLED_CURRENCIES,
+  DEFAULT_CURRENCY,
+  isCurrencyEnabled,
+  type CurrencyInfo,
+  type Currency,
+} from '@/shop/currencies'
+import { CURRENCY_CODES } from '@/shop/currencies'
 
-/**
- * Currencies that can actually be selected and charged at launch. The others are
- * shown greyed-out ("coming soon") until the client supplies local prices and the
- * DPO account has them enabled. Keep this in step with the DPO-enabled currencies.
- */
-export const ENABLED_CURRENCIES: readonly Currency[] = ['USD']
-
-export function isCurrencyEnabled(c: string): c is Currency {
-  return (ENABLED_CURRENCIES as readonly string[]).includes(c)
-}
-
-export const DEFAULT_CURRENCY: Currency = 'USD'
+/** The currencies shown in the selector (all 13 launch currencies). */
+export const CURRENCIES = CURRENCY_CODES
 
 /** The amount for a currency, or undefined when the product isn't priced in it. */
 export function amountIn(prices: PriceRow[], currency: string): number | undefined {

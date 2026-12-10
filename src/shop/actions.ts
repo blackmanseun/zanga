@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { createToken, isDpoConfigured, paymentRedirectUrl } from '@/lib/dpo'
 import { currencyOptions } from '@/collections/shopFields'
+import { isCurrencyEnabled } from '@/shop/currencies'
 import type { Currency } from '@/components/shop/shopTypes'
 import { siteUrl } from '@/lib/siteUrl'
 
@@ -19,7 +20,7 @@ export type CheckoutInput = {
 export type CheckoutResult = { ok: true; redirectUrl: string } | { ok: false; error: string }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const VALID_CURRENCIES = currencyOptions.map((c) => c.value)
+const VALID_CURRENCIES: string[] = currencyOptions.map((c) => c.value)
 
 type PriceRow = { currency?: string; amount?: number }
 type ProductDoc = {
@@ -57,7 +58,9 @@ export async function startCheckout(input: CheckoutInput): Promise<CheckoutResul
   }
 
   const currencyInput = String(input?.currency || '').trim()
-  if (!VALID_CURRENCIES.includes(currencyInput)) {
+  // Must be a known currency AND one that is actually enabled for checkout (USD at
+  // launch) — non-USD are greyed-out in the UI, enforced again here server-side.
+  if (!VALID_CURRENCIES.includes(currencyInput) || !isCurrencyEnabled(currencyInput)) {
     return { ok: false, error: 'Please choose a valid currency.' }
   }
   // Safe after the whitelist check above; narrows string → the currency union.

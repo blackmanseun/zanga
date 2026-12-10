@@ -12,7 +12,7 @@ import config from '@payload-config'
 
 const mode = process.argv[2] || 'create'
 
-type Cur = 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR'
+type Cur = 'ZMW' | 'USD' | 'UGX' | 'KES' | 'GBP' | 'EUR'
 type Price = { currency: Cur; amount: number }
 type Category = 'Assessments' | 'Training' | 'Support Services'
 type Placeholder = {
@@ -50,7 +50,7 @@ const PLACEHOLDERS: Placeholder[] = [
     body: 'Structure a new executive’s first 90 days: stakeholder maps, 30/60/90 milestones, and early-win frameworks that shorten time-to-impact.',
     accessLevel: 'public',
     category: 'Training',
-    prices: [{ currency: 'ZMW', amount: 1800 }, { currency: 'USD', amount: 69 }, { currency: 'EUR', amount: 65 }, { currency: 'AED', amount: 255 }],
+    prices: [{ currency: 'ZMW', amount: 1800 }, { currency: 'USD', amount: 69 }, { currency: 'EUR', amount: 65 }],
   },
   {
     title: 'Employee Engagement Survey Template Pack',
