@@ -222,7 +222,6 @@ const navItems: NavItem[] = [
           links: [
             { label: 'Resource Library', href: '/resources' },
             { label: 'Insights', href: '/insights' },
-            { label: 'Big Data Report', href: '/big-data-report' },
           ],
         },
       ],
