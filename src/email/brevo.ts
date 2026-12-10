@@ -24,7 +24,8 @@ const fromName = () => process.env.BREVO_FROM_NAME || 'Zanga'
 export const isEmailConfigured = () => Boolean(apiKey() && fromEmail())
 
 export type SendEmailArgs = {
-  to: string
+  /** One recipient, or several (e.g. an internal distribution list). */
+  to: string | string[]
   subject: string
   html: string
   /** Optional plain-text fallback; derived from the HTML when omitted. */
@@ -50,8 +51,15 @@ const htmlToText = (html: string) =>
  * whether an address exists).
  */
 export async function sendEmail({ to, subject, html, text }: SendEmailArgs): Promise<SendEmailResult> {
+  const recipients = (Array.isArray(to) ? to : [to]).map((email) => email.trim()).filter(Boolean)
+  const recipientLabel = recipients.join(', ')
+
+  if (recipients.length === 0) {
+    console.error(`Brevo: no recipient for "${subject}"; skipping.`)
+    return { ok: false, skipped: true }
+  }
   if (!isEmailConfigured()) {
-    console.warn(`Brevo not configured; skipping email "${subject}" to ${to}.`)
+    console.warn(`Brevo not configured; skipping email "${subject}" to ${recipientLabel}.`)
     return { ok: false, skipped: true }
   }
 
@@ -65,7 +73,7 @@ export async function sendEmail({ to, subject, html, text }: SendEmailArgs): Pro
       },
       body: JSON.stringify({
         sender: { email: fromEmail(), name: fromName() },
-        to: [{ email: to }],
+        to: recipients.map((email) => ({ email })),
         subject,
         htmlContent: html,
         textContent: text || htmlToText(html),
@@ -74,13 +82,13 @@ export async function sendEmail({ to, subject, html, text }: SendEmailArgs): Pro
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '')
-      console.error(`Brevo responded with HTTP ${response.status} for "${subject}" to ${to}: ${detail}`)
+      console.error(`Brevo responded with HTTP ${response.status} for "${subject}" to ${recipientLabel}: ${detail}`)
       return { ok: false, error: `HTTP ${response.status}` }
     }
 
     return { ok: true }
   } catch (error) {
-    console.error(`Failed to send Brevo email "${subject}" to ${to}`, error)
+    console.error(`Failed to send Brevo email "${subject}" to ${recipientLabel}`, error)
     return { ok: false, error: error instanceof Error ? error.message : 'unknown error' }
   }
 }

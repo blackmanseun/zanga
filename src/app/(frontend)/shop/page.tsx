@@ -16,10 +16,20 @@ export const dynamic = 'force-dynamic'
 type ProductDoc = {
   id: string
   title: string
+  cardLine?: string | null
   description?: unknown
   accessLevel?: string
   category?: string
   prices?: PriceRow[]
+}
+
+type AuthedUser = { id: string; collection?: string; status?: string } | null
+
+function isEntitled(user: AuthedUser): boolean {
+  if (!user) return false
+  if (user.collection === 'users') return true
+  if (user.collection === 'partners') return user.status === 'approved'
+  return false
 }
 
 export default async function ShopPage({
@@ -30,6 +40,7 @@ export default async function ShopPage({
   const { category: activeCategory } = await searchParams
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await nextHeaders() })
+  const entitled = isEntitled(user as AuthedUser)
 
   // Access control gates partner-only products; only active ones are listed.
   const result = await payload
@@ -44,10 +55,24 @@ export default async function ShopPage({
     })
     .catch(() => ({ docs: [] as unknown[] }))
 
+  // How many active products exist in total (ignoring visibility), so we can tell
+  // "nothing published yet" apart from "hidden because you're not a partner".
+  const totalActive = await payload
+    .find({
+      collection: 'products',
+      overrideAccess: true,
+      where: { active: { equals: true } },
+      depth: 0,
+      limit: 1,
+    })
+    .then((r) => r.totalDocs)
+    .catch(() => 0)
+
   const allProducts: ShopProduct[] = (result.docs as unknown[] as ProductDoc[]).map((p) => ({
     id: String(p.id),
     title: p.title,
-    excerpt: richTextExcerpt(p.description),
+    // Prefer the client's ~15-word card line; fall back to the rich-text excerpt.
+    excerpt: p.cardLine?.trim() || richTextExcerpt(p.description),
     accessLevel: p.accessLevel || 'public',
     category: p.category || null,
     prices: Array.isArray(p.prices) ? p.prices : [],
@@ -64,6 +89,9 @@ export default async function ShopPage({
     ? allProducts.filter((p) => p.category === activeCategory)
     : allProducts
 
+  // Products exist but none are visible to this viewer because they're partner-only.
+  const partnerGate = products.length === 0 && !entitled && totalActive > 0
+
   return (
     <>
       <ShopHero />
@@ -71,27 +99,61 @@ export default async function ShopPage({
       {/* Products */}
       <section id="products" className="scroll-mt-24 bg-white px-4 py-16">
         <div className="mx-auto max-w-7xl">
-          {categories.length > 0 ? (
-            <div className="mb-10 flex flex-wrap gap-2">
-              <CategoryChip label="All" href="/shop" active={!filterActive} />
-              {categories.map((c) => (
-                <CategoryChip
-                  key={c}
-                  label={c}
-                  href={`/shop?category=${encodeURIComponent(c)}`}
-                  active={filterActive && activeCategory === c}
-                />
-              ))}
-            </div>
-          ) : null}
+          {partnerGate ? (
+            <PartnerGate />
+          ) : (
+            <>
+              {categories.length > 0 ? (
+                <div className="mb-10 flex flex-wrap gap-2">
+                  <CategoryChip label="All" href="/shop" active={!filterActive} />
+                  {categories.map((c) => (
+                    <CategoryChip
+                      key={c}
+                      label={c}
+                      href={`/shop?category=${encodeURIComponent(c)}`}
+                      active={filterActive && activeCategory === c}
+                    />
+                  ))}
+                </div>
+              ) : null}
 
-          <ShopGrid products={products} />
+              <ShopGrid products={products} />
+            </>
+          )}
         </div>
       </section>
 
       {/* CTA */}
       <ShopCta />
     </>
+  )
+}
+
+function PartnerGate() {
+  return (
+    <div className="mx-auto max-w-2xl rounded-3xl border border-gray-100 bg-gray-50 px-6 py-16 text-center">
+      <h2 className="font-MonaSans text-2xl font-bold text-gray-900 md:text-3xl">
+        Partner access required
+      </h2>
+      <p className="mx-auto mt-3 max-w-md font-Montserrat text-gray-500">
+        The Zanga shop is available to approved partners. Sign in to view the catalogue and pricing,
+        or apply to become a partner.
+      </p>
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Link
+          href="/partners/login"
+          className="rounded-full bg-terracotta px-8 py-3 font-Montserrat text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          Partner sign in
+        </Link>
+        <Link
+          href="/partners/become-a-partner"
+          className="rounded-full border border-gray-300 px-8 py-3 font-Montserrat text-sm font-semibold text-gray-700 transition-colors hover:border-terracotta hover:text-terracotta"
+        >
+          Become a partner
+        </Link>
+      </div>
+    </div>
   )
 }
 

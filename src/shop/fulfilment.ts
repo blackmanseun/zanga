@@ -2,9 +2,9 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { verifyToken } from '@/lib/dpo'
 import { orderDownloadUrl } from '@/lib/orderLinks'
-import { sendOrderReceiptEmail } from '@/email/partnerEmails'
+import { sendOrderReceiptEmail, sendOrderNotificationEmail } from '@/email/partnerEmails'
 
-export type OrderItemView = { title: string; amount: number; downloadUrl: string }
+export type OrderItemView = { title: string; amount: number; downloadUrl: string; hasFile: boolean }
 export type OrderView = {
   orderRef: string
   currency: string
@@ -20,7 +20,11 @@ export type FulfilmentResult =
   | { status: 'notfound' }
 
 type PartnerRel = { id?: string; email?: string; firstName?: string } | string | null | undefined
-type RawItem = { product?: { id?: string } | string | null; title?: string; amount?: number }
+type RawItem = {
+  product?: { id?: string; file?: unknown } | string | null
+  title?: string
+  amount?: number
+}
 type RawOrder = {
   id: string
   orderRef: string
@@ -53,10 +57,14 @@ function buildView(order: RawOrder): OrderView {
   const token = order.accessToken ?? ''
   const items: OrderItemView[] = (order.items ?? []).map((item) => {
     const productId = relId(item.product) ?? ''
+    const productObj =
+      item.product && typeof item.product === 'object' ? (item.product as { file?: unknown }) : null
+    const hasFile = Boolean(productObj?.file)
     return {
       title: item.title ?? 'Item',
       amount: typeof item.amount === 'number' ? item.amount : 0,
-      downloadUrl: productId ? orderDownloadUrl(order.orderRef, productId, token) : '#',
+      hasFile,
+      downloadUrl: hasFile && productId ? orderDownloadUrl(order.orderRef, productId, token) : '#',
     }
   })
   return {
@@ -146,12 +154,18 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
   if (!fresh) return { status: 'notfound' }
   if (fresh.paymentStatus === 'paid') return { status: 'paid', view: buildView(fresh) }
 
+  // "Delivered" only when every item is a downloadable file the buyer already has;
+  // any service item leaves the order awaiting the team's manual fulfilment.
+  const view = buildView(fresh)
+  const fulfilmentStatus =
+    view.items.length > 0 && view.items.every((item) => item.hasFile) ? 'delivered' : 'awaiting'
+
   try {
     await payload.update({
       collection: 'orders',
       id: fresh.id,
       overrideAccess: true,
-      data: { paymentStatus: 'paid', fulfilmentStatus: 'delivered' },
+      data: { paymentStatus: 'paid', fulfilmentStatus },
     })
   } catch (error) {
     console.error(`Fulfilment: failed to mark order ${orderRef} paid`, error)
@@ -160,7 +174,6 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
   }
 
   // Send the receipt once, best-effort — a failed email never fails the order.
-  const view = buildView(fresh)
   if (view.email) {
     try {
       const result = await sendOrderReceiptEmail({
@@ -179,6 +192,25 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
     }
   } else {
     console.error(`Fulfilment: order ${orderRef} is paid but has no buyer email for a receipt`)
+  }
+
+  // Notify the fulfilment team (projects + finance), best-effort and independent
+  // of the buyer receipt — neither failure should block the order or each other.
+  try {
+    const result = await sendOrderNotificationEmail({
+      orderRef: view.orderRef,
+      currency: view.currency,
+      items: view.items.map((item) => ({ title: item.title, amount: item.amount })),
+      total: view.total,
+      buyerEmail: view.email,
+      buyerName: partnerObj(fresh.partner)?.firstName ?? null,
+      accountType: fresh.partner ? 'Partner' : 'Guest',
+    })
+    if (!result.ok && !result.skipped) {
+      console.error(`Fulfilment: internal notification failed for ${orderRef}: ${result.error}`)
+    }
+  } catch (error) {
+    console.error(`Fulfilment: internal notification threw for ${orderRef}`, error)
   }
 
   return { status: 'paid', view }

@@ -511,7 +511,7 @@ export interface ProtectedMedia {
   focalY?: number | null;
 }
 /**
- * Public thought-leadership publications — free to download.
+ * Thought-leadership publications shown on /insights.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "insights".
@@ -520,19 +520,47 @@ export interface Insight {
   id: string;
   title: string;
   /**
-   * Short summary shown on the insight card.
+   * Short card line (~15 words) shown on the insight tile.
    */
   excerpt?: string | null;
   /**
-   * e.g. Leadership, Research, Industry News. Drives the filter chips on /insights.
+   * Fuller description (40–60 words) shown on the insight's own page. Blank lines start new paragraphs.
+   */
+  description?: string | null;
+  /**
+   * Type, e.g. Research or Insight. Drives the filter chips on /insights.
    */
   category?: string | null;
-  author?: string | null;
+  /**
+   * Partner-only insights are locked to approved partners on the page and the download link.
+   */
+  accessLevel: 'public' | 'partner-only';
+  /**
+   * Optional sharing note shown on the insight (e.g. 'For partner reference only. Please do not share outside the portal.').
+   */
+  sharing?: string | null;
   /**
    * The downloadable document (PDF, slides, etc.).
    */
   file: string | ProtectedMedia;
+  /**
+   * Primary download button label, e.g. 'Download the report' or 'View the findings'. Defaults to 'Download'.
+   */
+  buttonLabel?: string | null;
+  /**
+   * Optional second download (e.g. presentation slides alongside a report).
+   */
+  secondaryFile?: (string | null) | ProtectedMedia;
+  /**
+   * Label for the second download button, e.g. 'Download the slides'.
+   */
+  secondaryButtonLabel?: string | null;
+  author?: string | null;
   publishedDate?: string | null;
+  /**
+   * Uncheck to hide this insight from the public /insights page.
+   */
+  published?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -543,6 +571,10 @@ export interface Insight {
 export interface Product {
   id: string;
   title: string;
+  /**
+   * Short one-line summary shown on the shop tile (~15 words).
+   */
+  cardLine?: string | null;
   description?: {
     root: {
       type: string;
@@ -559,13 +591,21 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
+   * Other products a buyer needs first (prerequisites). Shown on the product page.
+   */
+  requires?: (string | Product)[] | null;
+  /**
+   * A free-text prerequisite for cases that are not a specific product (e.g. "At least one Zanga assessment or Employee Engagement Survey"). Shown on the product page.
+   */
+  requiresNote?: string | null;
+  /**
    * Partner-only products are invisible to non-partners.
    */
   accessLevel: 'public' | 'partner-only';
   /**
    * Used for the shop category filter.
    */
-  category?: ('Reports & Research' | 'Toolkits' | 'Templates' | 'Guides & Playbooks' | 'Assessments') | null;
+  category?: ('Assessments' | 'Training' | 'Support Services') | null;
   /**
    * One row per currency. One currency is charged per order.
    */
@@ -575,9 +615,9 @@ export interface Product {
     id?: string | null;
   }[];
   /**
-   * The digital file delivered to the buyer after a verified payment.
+   * Optional. The digital file delivered after a verified payment. Leave empty for services — the order is recorded and the fulfilment team is notified instead.
    */
-  file: string | ProtectedMedia;
+  file?: (string | null) | ProtectedMedia;
   /**
    * Uncheck to hide from the shop without deleting.
    */
@@ -624,7 +664,10 @@ export interface Order {
    * Random secret in guest download links, so a guest can re-download from their receipt without logging in.
    */
   accessToken?: string | null;
-  fulfilmentStatus: 'pending' | 'delivered';
+  /**
+   * Set automatically on payment: "Delivered" when every item has a downloadable file, otherwise "Paid — awaiting fulfilment" for the team to action. Mark "Delivered" once a service order is fulfilled.
+   */
+  fulfilmentStatus: 'pending' | 'awaiting' | 'delivered';
   updatedAt: string;
   createdAt: string;
 }
@@ -1005,10 +1048,17 @@ export interface ResourcesSelect<T extends boolean = true> {
 export interface InsightsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
+  description?: T;
   category?: T;
-  author?: T;
+  accessLevel?: T;
+  sharing?: T;
   file?: T;
+  buttonLabel?: T;
+  secondaryFile?: T;
+  secondaryButtonLabel?: T;
+  author?: T;
   publishedDate?: T;
+  published?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1018,7 +1068,10 @@ export interface InsightsSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
+  cardLine?: T;
   description?: T;
+  requires?: T;
+  requiresNote?: T;
   accessLevel?: T;
   category?: T;
   prices?:

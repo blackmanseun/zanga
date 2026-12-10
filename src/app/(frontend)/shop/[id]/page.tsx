@@ -11,6 +11,8 @@ import type { PriceRow, ShopProduct } from '@/components/shop/shopTypes'
 // Reads the signed-in user (partner-only products are gated), so never cache.
 export const dynamic = 'force-dynamic'
 
+type RequiredProduct = { id: string; title?: string | null }
+
 type ProductDoc = {
   id: string
   title: string
@@ -18,6 +20,8 @@ type ProductDoc = {
   accessLevel?: string
   active?: boolean
   prices?: PriceRow[]
+  requires?: (RequiredProduct | string)[] | null
+  requiresNote?: string | null
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -50,6 +54,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }
   const isPartnerOnly = product.accessLevel === 'partner-only'
 
+  // Prerequisites: specific products (linked) and/or a free-text note.
+  const requiredProducts = (Array.isArray(doc.requires) ? doc.requires : [])
+    .map((r) => (typeof r === 'object' && r ? r : null))
+    .filter((r): r is RequiredProduct => Boolean(r && r.title))
+  const requiresNote = doc.requiresNote?.trim()
+  const hasPrerequisites = requiredProducts.length > 0 || Boolean(requiresNote)
+
   return (
     <section className="bg-white px-4 py-14 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -72,6 +83,35 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {doc.title}
             </h1>
             <LexicalContent value={doc.description} />
+
+            {hasPrerequisites ? (
+              <div className="mt-10 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                <h2 className="font-MonaSans text-lg font-bold text-gray-900">Before you buy</h2>
+                <p className="mt-1 font-Montserrat text-sm text-gray-500">
+                  This product builds on:
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {requiredProducts.map((r) => (
+                    <li key={r.id} className="font-Montserrat text-sm text-gray-700">
+                      <span aria-hidden="true" className="mr-2 text-terracotta">
+                        &bull;
+                      </span>
+                      <Link href={`/shop/${r.id}`} className="font-semibold hover:text-terracotta hover:underline">
+                        {r.title}
+                      </Link>
+                    </li>
+                  ))}
+                  {requiresNote ? (
+                    <li className="font-Montserrat text-sm text-gray-700">
+                      <span aria-hidden="true" className="mr-2 text-terracotta">
+                        &bull;
+                      </span>
+                      {requiresNote}
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
           </div>
 
           {/* Buy sidebar */}

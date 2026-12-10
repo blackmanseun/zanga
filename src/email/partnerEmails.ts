@@ -108,9 +108,16 @@ export function sendResetEmail(args: { to: string; firstName?: string; link: str
   })
 }
 
-export type ReceiptItem = { title: string; amount: number; downloadUrl: string }
+export type ReceiptItem = { title: string; amount: number; downloadUrl: string; hasFile?: boolean }
 
-/** Order confirmation + download links, sent after a verified shop payment. */
+/** Internal address(es) notified of every paid order, for fulfilment. */
+export const orderNotificationRecipients = (): string[] =>
+  (process.env.ORDER_NOTIFICATION_EMAILS || 'projects@zangametrics.com,finance@zangametrics.com')
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean)
+
+/** Order confirmation, sent to the buyer after a verified shop payment. */
 export function sendOrderReceiptEmail(args: {
   to: string
   firstName?: string
@@ -119,13 +126,18 @@ export function sendOrderReceiptEmail(args: {
   items: ReceiptItem[]
   total: number
 }): Promise<SendEmailResult> {
+  const anyDownloads = args.items.some((item) => item.hasFile)
+
   const rows = args.items
     .map(
       (item) => `
         <tr>
           <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK}">
-            ${escapeHtml(item.title)}<br>
-            <a href="${escapeHtml(item.downloadUrl)}" style="font-size:13px;color:${TERRACOTTA};text-decoration:none;font-weight:600">Download →</a>
+            ${escapeHtml(item.title)}${
+              item.hasFile
+                ? `<br><a href="${escapeHtml(item.downloadUrl)}" style="font-size:13px;color:${TERRACOTTA};text-decoration:none;font-weight:600">Download →</a>`
+                : ''
+            }
           </td>
           <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK};text-align:right;white-space:nowrap">
             ${escapeHtml(formatPrice(item.amount, args.currency))}
@@ -145,14 +157,84 @@ export function sendOrderReceiptEmail(args: {
       </tr>
     </table>`
 
+  const nextSteps = para(
+    'Our team has been notified of your order and will be in touch to arrange delivery and next steps. ' +
+      'If you have any questions, email <a href="mailto:projects@zangametrics.com" style="color:' +
+      TERRACOTTA +
+      ';text-decoration:none">projects@zangametrics.com</a> and quote your reference.',
+  )
+
   const content = `${heading('Thank you for your order')}${greeting(args.firstName)}
-    ${para(`Your payment for order <strong>${escapeHtml(args.orderRef)}</strong> is confirmed. Your downloads are ready below.`)}
+    ${para(`Your payment for order <strong>${escapeHtml(args.orderRef)}</strong> is confirmed. Here is a summary of your order.`)}
     ${table}
-    ${para(`<span style="font-size:13px;color:${MUTED}">Keep this email — the links above let you re-download your files at any time.</span>`)}`
+    ${nextSteps}
+    ${
+      anyDownloads
+        ? para(`<span style="font-size:13px;color:${MUTED}">Keep this email — the download links above let you access your files at any time.</span>`)
+        : ''
+    }`
 
   return sendEmail({
     to: args.to,
-    subject: `Your Zanga order ${args.orderRef} — download links`,
-    html: layout(content, `Your Zanga order ${args.orderRef} is confirmed. Download your files.`),
+    subject: `Your Zanga order ${args.orderRef} is confirmed`,
+    html: layout(content, `Your Zanga order ${args.orderRef} is confirmed.`),
+  })
+}
+
+export type OrderNotificationItem = { title: string; amount: number }
+
+/**
+ * Internal fulfilment alert, sent to the Zanga team (projects + finance) for
+ * every paid order so they can deliver it. Never shown to the buyer.
+ */
+export function sendOrderNotificationEmail(args: {
+  orderRef: string
+  currency: string
+  items: OrderNotificationItem[]
+  total: number
+  buyerEmail: string | null
+  buyerName?: string | null
+  accountType: 'Partner' | 'Guest'
+}): Promise<SendEmailResult> {
+  const rows = args.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK}">${escapeHtml(item.title)}</td>
+          <td style="padding:10px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK};text-align:right;white-space:nowrap">
+            ${escapeHtml(formatPrice(item.amount, args.currency))}
+          </td>
+        </tr>`,
+    )
+    .join('')
+
+  const detail = (label: string, value: string) =>
+    `<tr>
+       <td style="padding:4px 0;font-size:13px;color:${MUTED};width:120px">${escapeHtml(label)}</td>
+       <td style="padding:4px 0;font-size:13px;color:${INK};font-weight:600">${escapeHtml(value)}</td>
+     </tr>`
+
+  const content = `${heading(`New order ${args.orderRef}`)}
+    ${para('A shop order has been paid and is ready for fulfilment.')}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px">
+      ${detail('Reference', args.orderRef)}
+      ${detail('Account', args.accountType)}
+      ${detail('Buyer', args.buyerName || '—')}
+      ${detail('Email', args.buyerEmail || '—')}
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0">
+      ${rows}
+      <tr>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700">Total</td>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700;text-align:right;white-space:nowrap">
+          ${escapeHtml(formatPrice(args.total, args.currency))}
+        </td>
+      </tr>
+    </table>`
+
+  return sendEmail({
+    to: orderNotificationRecipients(),
+    subject: `New Zanga order ${args.orderRef} — ${formatPrice(args.total, args.currency)}`,
+    html: layout(content, `New paid order ${args.orderRef} for fulfilment.`),
   })
 }

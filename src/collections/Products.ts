@@ -27,8 +27,32 @@ export const Products: CollectionConfig = {
       required: true,
     },
     {
+      name: 'cardLine',
+      type: 'text',
+      admin: {
+        description: 'Short one-line summary shown on the shop tile (~15 words).',
+      },
+    },
+    {
       name: 'description',
       type: 'richText',
+    },
+    {
+      name: 'requires',
+      type: 'relationship',
+      relationTo: 'products',
+      hasMany: true,
+      admin: {
+        description: 'Other products a buyer needs first (prerequisites). Shown on the product page.',
+      },
+    },
+    {
+      name: 'requiresNote',
+      type: 'text',
+      admin: {
+        description:
+          'A free-text prerequisite for cases that are not a specific product (e.g. "At least one Zanga assessment or Employee Engagement Survey"). Shown on the product page.',
+      },
     },
     {
       name: 'accessLevel',
@@ -78,9 +102,9 @@ export const Products: CollectionConfig = {
       name: 'file',
       type: 'upload',
       relationTo: 'protected-media',
-      required: true,
       admin: {
-        description: 'The digital file delivered to the buyer after a verified payment.',
+        description:
+          'Optional. The digital file delivered after a verified payment. Leave empty for services — the order is recorded and the fulfilment team is notified instead.',
       },
     },
     {

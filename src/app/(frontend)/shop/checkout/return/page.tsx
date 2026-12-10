@@ -19,62 +19,97 @@ export default async function CheckoutReturnPage({
   return (
     <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
-        {result.status === 'paid' && (
-          <div>
-            <p className="font-Montserrat text-sm font-semibold uppercase tracking-wide text-terracotta">
-              Payment confirmed
-            </p>
-            <h1 className="mt-2 font-MonaSans text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
-              Thank you for your order
-            </h1>
-            <p className="mt-3 font-Montserrat text-gray-500">
-              Order <span className="font-semibold text-gray-700">{result.view.orderRef}</span> is
-              paid. Your downloads are ready below
-              {result.view.email ? (
-                <>
-                  , and we&rsquo;ve emailed them to{' '}
-                  <span className="font-semibold text-gray-700">{result.view.email}</span>
-                </>
-              ) : null}
-              .
-            </p>
+        {result.status === 'paid' &&
+          (() => {
+            const anyDownloads = result.view.items.some((item) => item.hasFile)
+            return (
+              <div>
+                <p className="font-Montserrat text-sm font-semibold uppercase tracking-wide text-terracotta">
+                  Payment confirmed
+                </p>
+                <h1 className="mt-2 font-MonaSans text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
+                  Thank you for your order
+                </h1>
+                <p className="mt-3 font-Montserrat text-gray-500">
+                  Your payment is confirmed. Please keep your order reference for any correspondence.
+                </p>
 
-            <div className="mt-8 divide-y divide-gray-200 rounded-2xl border border-gray-200">
-              {result.view.items.map((item, i) => (
-                <div key={i} className="flex items-center justify-between gap-4 px-5 py-4">
-                  <div className="min-w-0">
-                    <p className="truncate font-Montserrat font-medium text-gray-900">{item.title}</p>
-                    <p className="font-Montserrat text-sm text-gray-500">
-                      {formatPrice(item.amount, result.view.currency)}
+                {/* Reference number */}
+                <div className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-4">
+                  <p className="font-Montserrat text-xs uppercase tracking-wide text-gray-400">
+                    Order reference
+                  </p>
+                  <p className="mt-0.5 font-MonaSans text-2xl font-bold text-gray-900">
+                    {result.view.orderRef}
+                  </p>
+                </div>
+
+                {/* Order summary */}
+                <div className="mt-6 divide-y divide-gray-200 rounded-2xl border border-gray-200">
+                  {result.view.items.map((item, i) => (
+                    <div key={i} className="flex items-center justify-between gap-4 px-5 py-4">
+                      <div className="min-w-0">
+                        <p className="truncate font-Montserrat font-medium text-gray-900">{item.title}</p>
+                        <p className="font-Montserrat text-sm text-gray-500">
+                          {formatPrice(item.amount, result.view.currency)}
+                        </p>
+                      </div>
+                      {item.hasFile ? (
+                        <a
+                          href={item.downloadUrl}
+                          className="shrink-0 rounded-lg bg-terracotta px-4 py-2 font-Montserrat text-sm font-semibold text-white hover:opacity-90"
+                        >
+                          Download
+                        </a>
+                      ) : null}
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between px-5 py-4">
+                    <p className="font-MonaSans font-semibold text-gray-900">Total</p>
+                    <p className="font-MonaSans font-semibold text-gray-900">
+                      {formatPrice(result.view.total, result.view.currency)}
                     </p>
                   </div>
-                  <a
-                    href={item.downloadUrl}
-                    className="shrink-0 rounded-lg bg-terracotta px-4 py-2 font-Montserrat text-sm font-semibold text-white hover:opacity-90"
-                  >
-                    Download
-                  </a>
                 </div>
-              ))}
-              <div className="flex items-center justify-between px-5 py-4">
-                <p className="font-MonaSans font-semibold text-gray-900">Total</p>
-                <p className="font-MonaSans font-semibold text-gray-900">
-                  {formatPrice(result.view.total, result.view.currency)}
-                </p>
-              </div>
-            </div>
 
-            <p className="mt-6 font-Montserrat text-sm text-gray-500">
-              Keep your receipt email — those links let you re-download your files any time.
-            </p>
-            <Link
-              href="/shop"
-              className="mt-8 inline-block font-Montserrat text-sm font-semibold text-terracotta hover:underline"
-            >
-              ← Continue shopping
-            </Link>
-          </div>
-        )}
+                {/* Next steps */}
+                <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                  <h2 className="font-MonaSans text-lg font-bold text-gray-900">What happens next</h2>
+                  <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-600">
+                    Our team has been notified of your order and will be in touch
+                    {result.view.email ? (
+                      <>
+                        {' '}
+                        at{' '}
+                        <span className="font-semibold text-gray-800">{result.view.email}</span>
+                      </>
+                    ) : null}{' '}
+                    to arrange delivery and next steps.
+                    {anyDownloads
+                      ? ' Any downloadable items are available above and in your confirmation email.'
+                      : ''}
+                  </p>
+                  <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-600">
+                    Questions? Email{' '}
+                    <a
+                      href="mailto:projects@zangametrics.com"
+                      className="font-semibold text-terracotta hover:underline"
+                    >
+                      projects@zangametrics.com
+                    </a>{' '}
+                    and quote your order reference.
+                  </p>
+                </div>
+
+                <Link
+                  href="/shop"
+                  className="mt-8 inline-block font-Montserrat text-sm font-semibold text-terracotta hover:underline"
+                >
+                  ← Continue shopping
+                </Link>
+              </div>
+            )
+          })()}
 
         {result.status === 'failed' && (
           <div>

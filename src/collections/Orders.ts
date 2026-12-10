@@ -139,9 +139,14 @@ export const Orders: CollectionConfig = {
       defaultValue: 'pending',
       options: [
         { label: 'Pending', value: 'pending' },
+        { label: 'Paid — awaiting fulfilment', value: 'awaiting' },
         { label: 'Delivered', value: 'delivered' },
       ],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Set automatically on payment: "Delivered" when every item has a downloadable file, otherwise "Paid — awaiting fulfilment" for the team to action. Mark "Delivered" once a service order is fulfilled.',
+      },
     },
   ],
   timestamps: true,

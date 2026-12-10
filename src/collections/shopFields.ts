@@ -17,11 +17,9 @@ export const accessLevelOptions = [
   { label: 'Partner only', value: 'partner-only' },
 ]
 
-/** Shop product categories (placeholder set — refine with the client's catalogue). */
+/** Shop product categories. The 2027 catalogue groups products into three. */
 export const productCategoryOptions = [
-  { label: 'Reports & Research', value: 'Reports & Research' },
-  { label: 'Toolkits', value: 'Toolkits' },
-  { label: 'Templates', value: 'Templates' },
-  { label: 'Guides & Playbooks', value: 'Guides & Playbooks' },
   { label: 'Assessments', value: 'Assessments' },
+  { label: 'Training', value: 'Training' },
+  { label: 'Support Services', value: 'Support Services' },
 ]

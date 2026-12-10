@@ -14,7 +14,7 @@ const mode = process.argv[2] || 'create'
 
 type Cur = 'ZMW' | 'USD' | 'AED' | 'UGX' | 'KES' | 'GBP' | 'EUR'
 type Price = { currency: Cur; amount: number }
-type Category = 'Reports & Research' | 'Toolkits' | 'Templates' | 'Guides & Playbooks' | 'Assessments'
+type Category = 'Assessments' | 'Training' | 'Support Services'
 type Placeholder = {
   title: string
   body: string
@@ -28,49 +28,49 @@ const PLACEHOLDERS: Placeholder[] = [
     title: 'The African Leadership Benchmark Report 2026',
     body: 'Data-rich benchmarks on leadership capability across African markets — competencies, gaps, and sector comparisons drawn from thousands of assessments.',
     accessLevel: 'public',
-    category: 'Reports & Research',
+    category: 'Assessments',
     prices: [{ currency: 'ZMW', amount: 3900 }, { currency: 'USD', amount: 149 }, { currency: 'GBP', amount: 119 }, { currency: 'EUR', amount: 139 }],
   },
   {
     title: 'HR Policy Toolkit for Growing Teams',
     body: 'Ready-to-adapt templates for contracts, leave, performance, and conduct — everything a scaling organisation needs to put solid people policies in place.',
     accessLevel: 'public',
-    category: 'Toolkits',
+    category: 'Support Services',
     prices: [{ currency: 'ZMW', amount: 1200 }, { currency: 'USD', amount: 49 }, { currency: 'KES', amount: 6500 }],
   },
   {
     title: '360° Feedback Facilitator Guide',
     body: 'A step-by-step playbook for running credible 360° feedback cycles — briefing, collection, debrief scripts, and turning results into development plans.',
     accessLevel: 'public',
-    category: 'Guides & Playbooks',
+    category: 'Training',
     prices: [{ currency: 'ZMW', amount: 950 }, { currency: 'USD', amount: 39 }, { currency: 'GBP', amount: 32 }],
   },
   {
     title: 'Executive Onboarding Playbook',
     body: 'Structure a new executive’s first 90 days: stakeholder maps, 30/60/90 milestones, and early-win frameworks that shorten time-to-impact.',
     accessLevel: 'public',
-    category: 'Guides & Playbooks',
+    category: 'Training',
     prices: [{ currency: 'ZMW', amount: 1800 }, { currency: 'USD', amount: 69 }, { currency: 'EUR', amount: 65 }, { currency: 'AED', amount: 255 }],
   },
   {
     title: 'Employee Engagement Survey Template Pack',
     body: 'Validated question banks and reporting templates to run engagement surveys in-house, with benchmarks for interpreting your scores.',
     accessLevel: 'public',
-    category: 'Templates',
+    category: 'Support Services',
     prices: [{ currency: 'ZMW', amount: 1500 }, { currency: 'USD', amount: 59 }, { currency: 'UGX', amount: 220000 }],
   },
   {
     title: 'Succession Planning Workbook',
     body: 'Identify critical roles, assess bench strength, and build credible succession pipelines — worksheets, risk heat-maps, and review cadences included.',
     accessLevel: 'partner-only',
-    category: 'Toolkits',
+    category: 'Support Services',
     prices: [{ currency: 'ZMW', amount: 2200 }, { currency: 'USD', amount: 89 }, { currency: 'GBP', amount: 72 }],
   },
   {
     title: 'Culture Diagnostic Toolkit',
     body: 'Diagnose the gap between your stated values and lived culture, with a facilitation kit for turning the findings into a practical action plan.',
     accessLevel: 'partner-only',
-    category: 'Toolkits',
+    category: 'Support Services',
     prices: [{ currency: 'ZMW', amount: 2800 }, { currency: 'USD', amount: 109 }],
   },
   {
