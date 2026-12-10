@@ -1,5 +1,5 @@
 /**
- * Seed the real 2027 Zanga shop catalogue (17 products) from the client's
+ * Seed the real 2027 Zanga shop catalogue (19 products) from the client's
  * "Product Descriptions and Payment Options" doc. Replaces the placeholder
  * products seeded by seedShopPlaceholders.ts.
  *
@@ -7,8 +7,10 @@
  *   npx payload run src/scripts/seedShopCatalogue.ts create
  *   npx payload run src/scripts/seedShopCatalogue.ts cleanup       # remove the 17 again
  *
- * Idempotent by title. All products are partner-only and USD-only at launch
- * (other currencies are shown greyed-out until DPO + local prices are ready).
+ * Idempotent by title. Three front-door products are public (Competency
+ * Assessment with debrief, Certification training, Foundations course); the
+ * other sixteen are partner-only, reserved for certified coaches. USD-only at
+ * launch (other currencies are shown greyed-out until DPO + local prices are ready).
  * These are services with no downloadable file — fulfilment is manual, driven
  * by the internal order notification. Prerequisites that name a specific product
  * use `requires`; generic ones ("at least one assessment…") use `requiresNote`.
@@ -17,6 +19,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 type Category = 'Assessments' | 'Training' | 'Support Services'
+type AccessLevel = 'public' | 'partner-only'
 
 type Item = {
   title: string
@@ -29,6 +32,8 @@ type Item = {
   requires?: string[]
   /** Free-text prerequisite when it is not a specific product. */
   requiresNote?: string
+  /** Shop visibility. Defaults to partner-only; only the public front-door products are 'public'. */
+  access?: AccessLevel
 }
 
 const ITEMS: Item[] = [
@@ -41,6 +46,17 @@ const ITEMS: Item[] = [
     paragraphs: [
       "A 25-minute self-assessment built on Zanga's four pillars: Mindset, Relationships, Leadership and Execution.",
       'Each leader gets an instant report showing where they sit on the journey from Knowledge to Skill to Mastery, plus how cultural context shapes the way they lead.',
+    ],
+  },
+  {
+    title: 'Zanga Leadership Competency Assessment with debrief',
+    category: 'Assessments',
+    priceUSD: 85,
+    access: 'public',
+    cardLine: 'See where you stand today across 14 competencies, with a report you can act on.',
+    paragraphs: [
+      "A 25-minute self-assessment built on Zanga's four pillars: Mindset, Relationships, Leadership and Execution.",
+      'You get an instant report showing where you sit on the journey from Knowledge to Skill to Mastery, plus how cultural context shapes the way you lead.',
     ],
   },
   {
@@ -160,6 +176,7 @@ const ITEMS: Item[] = [
     title: 'Certification training (Zanga 2.0), min. 5, max. 20',
     category: 'Training',
     priceUSD: 980,
+    access: 'public',
     cardLine: 'Become a certified Zanga practitioner and bring validated assessment into your client work.',
     paragraphs: [
       'Certification training for coaches, consultants and HR professionals, run in cohorts of 5 to 20.',
@@ -186,6 +203,18 @@ const ITEMS: Item[] = [
     paragraphs: [
       "Self-paced access to Zanga's e-learning courses, built from our most popular live programmes.",
       'Learners can fit development around their work, revisit material when they need it and build skills that line up with the Zanga competency framework.',
+    ],
+  },
+  {
+    title: 'Foundations for Effective Leadership Course',
+    category: 'Training',
+    priceUSD: 150,
+    access: 'public',
+    cardLine: 'Build the everyday habits of effective leadership, at your own pace and on any device.',
+    paragraphs: [
+      'A self-paced online course for people who want to lead well where relationships, context and unspoken cues shape results as much as policies and targets. It builds two kinds of mastery: managing yourself, and reading and adapting to the context around you.',
+      "The course follows Zanga's four pillars: Mindset, Relationships, Leadership and Execution. Short lessons, practical exercises and quizzes help turn what you learn into habits you use at work.",
+      'Most learners finish in about four weeks, with three months of access and a certificate of completion. The course does not include assessments or live sessions.',
     ],
   },
   // --- Support Services ---
@@ -268,7 +297,7 @@ if (mode === 'cleanup') {
       title: item.title,
       cardLine: item.cardLine,
       description: lexical(item.paragraphs),
-      accessLevel: 'partner-only' as const,
+      accessLevel: item.access ?? ('partner-only' as const),
       category: item.category,
       prices: [{ currency: 'USD' as const, amount: item.priceUSD }],
       requiresNote: item.requiresNote,
