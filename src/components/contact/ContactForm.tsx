@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import {HiArrowRight} from 'react-icons/hi2'
 import {FormError, HoneypotField, SuccessMessage} from '@/components/modal/ModalFormFields'
 import {submitContactEnquiry} from '@/forms/actions'
 import {contactReasons} from '@/forms/options'
@@ -8,7 +9,7 @@ import {useFormSubmission} from '@/forms/useFormSubmission'
 
 const labelClasses = 'block text-sm font-semibold text-gray-700 mb-1.5 font-Montserrat'
 const inputClasses =
-    'w-full px-4 py-3 border border-gray-200 rounded-md text-sm focus:outline-none focus:border-highlight font-Montserrat'
+    'w-full bg-gray-50 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-terracotta/20 border border-transparent focus:border-terracotta/30 transition font-Montserrat'
 
 function Required() {
     return <span className="text-terracotta"> *</span>
@@ -53,7 +54,7 @@ export default function ContactForm() {
             <div>
                 <label htmlFor="contact-reason" className={labelClasses}>Reason for Contact</label>
                 <select id="contact-reason" name="reason" defaultValue=""
-                        className={`${inputClasses} text-gray-500`}>
+                        className={`${inputClasses} appearance-none cursor-pointer`}>
                     <option value="">Select a reason</option>
                     {contactReasons.map((reason) => (
                         <option key={reason} value={reason}>{reason}</option>
@@ -71,9 +72,16 @@ export default function ContactForm() {
             <button
                 type="submit"
                 disabled={pending}
-                className="w-full bg-highlight text-white py-4 rounded-md font-bold hover:bg-highlight/85 transition-colors font-Montserrat disabled:opacity-60 disabled:cursor-wait"
+                className="flex items-center gap-3 bg-terracotta text-white font-semibold pl-2 pr-6 py-2 rounded-full hover:bg-terracotta/90 transition-colors font-Montserrat disabled:opacity-70 disabled:cursor-wait"
             >
-                {pending ? 'Sending…' : 'Send Message'}
+                <span className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center shrink-0">
+                    {pending ? (
+                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>
+                    ) : (
+                        <HiArrowRight className="text-white text-base" aria-hidden="true"/>
+                    )}
+                </span>
+                {pending ? 'Sending…' : 'Send a Message'}
             </button>
         </form>
     )

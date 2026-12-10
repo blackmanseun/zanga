@@ -12,6 +12,7 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
             {label: 'Partners', href: '/partners/become-a-partner'},
             {label: 'Resources', href: '/resources'},
             {label: 'About', href: '/about'},
+            {label: 'Contact', href: '/contact'},
         ],
     },
     {
