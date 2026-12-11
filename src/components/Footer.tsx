@@ -20,7 +20,7 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
         links: [
             {label: 'Coach Login', href: '#'},
             {label: 'Insights', href: '/insights'},
-            {label: 'Big Data Report', href: '/big-data-report'},
+            {label: 'Human Capital Insights Report 2026', href: '/insights/6b19a3431052096daf5a3c40'},
         ],
     },
     {
