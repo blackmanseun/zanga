@@ -17,12 +17,10 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
     },
     {
         heading: 'Company',
-        hidden: true,
         links: [
             {label: 'Coach Login', href: '#'},
             {label: 'Insights', href: '/insights'},
-            {label: 'Big Data Report', href: '/big-data-report'},
-            {label: 'Contact', href: '/contact'},
+            {label: 'Human Capital Insights Report 2026', href: '/insights/6b19a3431052096daf5a3c40'},
         ],
     },
     {
@@ -38,7 +36,7 @@ const socialLinks = [
     {
         label: 'LinkedIn',
         color: '#0A66C2',
-        href: '#',
+        href: 'https://www.linkedin.com/company/zanga-african-metrics',
         icon: (
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path
@@ -49,7 +47,7 @@ const socialLinks = [
     {
         label: 'YouTube',
         color: '#FF0000',
-        href: '#',
+        href: 'https://www.youtube.com/@zangaafricanmetrics',
         icon: (
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path
@@ -108,6 +106,8 @@ export default function Footer() {
                                 <a
                                     key={social.label}
                                     href={social.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     aria-label={social.label}
                                     style={{color: social.color}}
                                     className="w-9 h-9 flex items-center justify-center border border-gray-300 rounded-md hover:border-gray-400 transition-colors"

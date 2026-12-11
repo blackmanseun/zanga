@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import BoldZanga from '@/components/ui/BoldZanga'
 import InsightLeadForm from '@/components/insights/InsightLeadForm'
+import ContinueReading from '@/components/insights/ContinueReading'
 
 export const dynamic = 'force-dynamic'
 
@@ -135,13 +136,31 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
             )}
 
             {paragraphs.length > 0 ? (
-              <div className="space-y-4">
-                {paragraphs.map((p, i) => (
-                  <p key={i} className="font-Montserrat text-lg leading-relaxed text-gray-700">
-                    <BoldZanga text={p} />
-                  </p>
-                ))}
-              </div>
+              // When lead-gated and not yet unlocked, show only a taste: fade the
+              // body out and offer "Continue reading", which jumps to the form.
+              showLeadForm ? (
+                <div>
+                  <div className="relative max-h-[26rem] overflow-hidden">
+                    <div className="space-y-4">
+                      {paragraphs.map((p, i) => (
+                        <p key={i} className="font-Montserrat text-lg leading-relaxed text-gray-700">
+                          <BoldZanga text={p} />
+                        </p>
+                      ))}
+                    </div>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/90 to-transparent" />
+                  </div>
+                  <ContinueReading />
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {paragraphs.map((p, i) => (
+                    <p key={i} className="font-Montserrat text-lg leading-relaxed text-gray-700">
+                      <BoldZanga text={p} />
+                    </p>
+                  ))}
+                </div>
+              )
             ) : insight.excerpt ? (
               <p className="font-Montserrat text-lg leading-relaxed text-gray-700">
                 <BoldZanga text={insight.excerpt} />
@@ -151,7 +170,7 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
 
           {/* Download sidebar */}
           <aside className="lg:col-span-1">
-            <div className="lg:sticky lg:top-24">
+            <div id="get-the-report" className="scroll-mt-24 lg:sticky lg:top-24">
               <div className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
                 {showLeadForm ? (
                   <InsightLeadForm

@@ -8,7 +8,7 @@ import PartnerLogoutButton from '@/components/partners/PartnerLogoutButton'
 import PartnerProfileForm, { type PartnerProfile } from '@/components/partners/PartnerProfileForm'
 import PartnerAvatarUploader from '@/components/partners/PartnerAvatarUploader'
 import PartnerPasswordForm from '@/components/partners/PartnerPasswordForm'
-import PartnerOrdersPreview from '@/components/partners/PartnerOrdersPreview'
+import PartnerOrders from '@/components/partners/PartnerOrders'
 import GroupLogoUploader from '@/components/partners/GroupLogoUploader'
 import GroupCoaches from '@/components/partners/GroupCoaches'
 import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
@@ -304,8 +304,8 @@ export default async function PartnerAccountPage() {
           <PartnerPasswordForm />
         </div>
 
-        {/* Orders — preview until shop payments go live */}
-        <PartnerOrdersPreview />
+        {/* Orders — the partner's real purchases, with per-file download links */}
+        <PartnerOrders partnerId={partner.id} />
 
         <p className="mt-10 text-center font-Montserrat text-sm text-gray-400">
           Need help? Email{' '}
