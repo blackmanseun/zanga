@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import ResourcesHero from '@/components/resources/ResourcesHero'
 import ResourcesCta from '@/components/resources/ResourcesCta'
-import ResourcePlaceholders from '@/components/resources/ResourcePlaceholders'
+import ResourcesSignInGate from '@/components/resources/ResourcesSignInGate'
 import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
 
 export const metadata = { title: 'Resources — Zanga' }
@@ -74,7 +74,18 @@ export default async function ResourcesPage({
 
         <div className="max-w-7xl mx-auto">
           {visible.length === 0 ? (
-            <ResourcePlaceholders />
+            // The whole library is partner-only. A logged-out visitor sees the
+            // sign-in gate; a signed-in viewer with nothing visible (e.g. a
+            // partner awaiting approval) sees a plain empty state.
+            user ? (
+              <p className="mx-auto max-w-md py-10 text-center font-Montserrat text-sm leading-relaxed text-gray-500">
+                {filterActive
+                  ? 'No resources in this category yet.'
+                  : 'No resources are available for your account yet. Once your partner access is approved, they’ll appear here.'}
+              </p>
+            ) : (
+              <ResourcesSignInGate />
+            )
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               {visible.map((r) => (
