@@ -8,6 +8,9 @@ export const PartnerApplications: CollectionConfig = {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'email', 'service', 'partnershipTypes', 'status', 'createdAt'],
     group: 'Submissions',
+    components: {
+      beforeListTable: ['@/components/admin/PartnerApplicationsExport#PartnerApplicationsExport'],
+    },
   },
   access: submissionAccess,
   fields: [
@@ -47,6 +50,15 @@ export const PartnerApplications: CollectionConfig = {
       hasMany: true,
       required: true,
       options: toSelectOptions(partnershipTypes),
+    },
+    {
+      name: 'convertToPartner',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/admin/ApproveApplication#ApproveApplication',
+        },
+      },
     },
     submissionStatus,
   ],

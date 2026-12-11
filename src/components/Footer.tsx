@@ -4,7 +4,6 @@ import Link from 'next/link'
 const footerColumns: { heading: string; hidden?: boolean; links: { label: string; href: string; hidden?: boolean }[] }[] = [
     {
         heading: 'Navigate',
-        hidden: true,
         links: [
             {label: 'Solutions', href: '#'},
             {label: 'Products', href: '#'},
@@ -13,6 +12,7 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
             {label: 'Partners', href: '/partners/become-a-partner'},
             {label: 'Resources', href: '/resources'},
             {label: 'About', href: '/about'},
+            {label: 'Contact', href: '/contact'},
         ],
     },
     {

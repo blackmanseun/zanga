@@ -5,7 +5,7 @@ export const ReportRequests: CollectionConfig = {
   slug: 'report-requests',
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'report', 'status', 'createdAt'],
+    defaultColumns: ['email', 'name', 'report', 'status', 'createdAt'],
     group: 'Submissions',
   },
   access: submissionAccess,
@@ -14,6 +14,15 @@ export const ReportRequests: CollectionConfig = {
       name: 'email',
       type: 'email',
       required: true,
+    },
+    {
+      name: 'name',
+      type: 'text',
+      admin: { description: 'Captured when the request comes from a gated download form.' },
+    },
+    {
+      name: 'organisation',
+      type: 'text',
     },
     {
       name: 'report',

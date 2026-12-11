@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import Link from 'next/link'
 import WorkforceAssessmentsLogoMarquee from '@/components/workforce-assessments/WorkforceAssessmentsLogoMarquee'
 import WorkforceAssessmentsHeroGrid from '@/components/workforce-assessments/WorkforceAssessmentsHeroGrid'
 import OpenModalButton from '@/components/modal/OpenModalButton'
@@ -28,12 +27,14 @@ export default function WorkforceAssessmentsHero() {
               >
                 Request a Demo
               </OpenModalButton>
-              <Link
-                  href="#compare-assessments"
-                  className="md:text-[16px] text-[14px] text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-bold hover:bg-terracotta/10 transition-colors font-Montserrat"
+              <a
+                  href="https://zangametrics.scoreapp.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px] hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
               >
-                Find the Right Assessment
-              </Link>
+                Take a Free Assessment
+              </a>
             </div>
             <WorkforceAssessmentsLogoMarquee/>
           </div>

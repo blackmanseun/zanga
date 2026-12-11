@@ -27,7 +27,14 @@ export default function LeadershipAssessmentsHero() {
               >
                 Request a demo
               </OpenModalButton>
-              {/* "Take a Free Assessment" button hidden until its page is ready. */}
+              <a
+                  href="https://zangametrics.scoreapp.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-center border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold md:text-[16px] text-[14px] hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
+              >
+                Take a Free Assessment
+              </a>
             </div>
             <LeadershipAssessmentsLogoMarquee/>
           </div>

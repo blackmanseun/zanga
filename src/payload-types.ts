@@ -63,6 +63,7 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
+    partners: PartnerAuthOperations;
     users: UserAuthOperations;
   };
   blocks: {};
@@ -74,6 +75,13 @@ export interface Config {
     'partner-applications': PartnerApplication;
     'contact-enquiries': ContactEnquiry;
     'report-requests': ReportRequest;
+    'scorecard-results': ScorecardResult;
+    partners: Partner;
+    resources: Resource;
+    insights: Insight;
+    products: Product;
+    orders: Order;
+    'protected-media': ProtectedMedia;
     media: Media;
     'team-members': TeamMember;
     users: User;
@@ -91,6 +99,13 @@ export interface Config {
     'partner-applications': PartnerApplicationsSelect<false> | PartnerApplicationsSelect<true>;
     'contact-enquiries': ContactEnquiriesSelect<false> | ContactEnquiriesSelect<true>;
     'report-requests': ReportRequestsSelect<false> | ReportRequestsSelect<true>;
+    'scorecard-results': ScorecardResultsSelect<false> | ScorecardResultsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    insights: InsightsSelect<false> | InsightsSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'protected-media': ProtectedMediaSelect<false> | ProtectedMediaSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -109,10 +124,28 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: Partner | User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
+  };
+}
+export interface PartnerAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
   };
 }
 export interface UserAuthOperations {
@@ -311,8 +344,343 @@ export interface ContactEnquiry {
 export interface ReportRequest {
   id: string;
   email: string;
+  /**
+   * Captured when the request comes from a gated download form.
+   */
+  name?: string | null;
+  organisation?: string | null;
   report: string;
   status: 'pending' | 'sent';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scorecard-results".
+ */
+export interface ScorecardResult {
+  id: string;
+  /**
+   * Unique id from ScoreApp; used to dedupe retries and events.
+   */
+  scoreappResultId: string;
+  name?: string | null;
+  email?: string | null;
+  contactName?: string | null;
+  organisation?: string | null;
+  tier?: ('Hot' | 'Warm' | 'Nurture') | null;
+  stage?: string | null;
+  scorePercent?: number | null;
+  weakestPillar?: string | null;
+  moment?: string | null;
+  /**
+   * True once the scored payload has arrived.
+   */
+  complete?: boolean | null;
+  event?: string | null;
+  /**
+   * The Odoo tags derived for this result.
+   */
+  tags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The full webhook payload, kept for reference.
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'new' | 'contacted' | 'closed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: string;
+  /**
+   * Auto-set: organisation name for groups, contact name otherwise.
+   */
+  label?: string | null;
+  firstName: string;
+  lastName: string;
+  /**
+   * Contact number (CSV column "Cell").
+   */
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  /**
+   * Cloudinary URL of the partner-uploaded profile picture (zanga-partners/avatars).
+   */
+  photoUrl?: string | null;
+  /**
+   * A Group manages coaches and has a logo. A coach is an Individual linked to a Group. Set at creation; not editable here.
+   */
+  accountType: 'individual' | 'group';
+  /**
+   * The group / organisation name. First/last name is the contact person.
+   */
+  organisationName?: string | null;
+  /**
+   * For a coach: the Group this individual belongs to.
+   */
+  group?: (string | null) | Partner;
+  /**
+   * Cloudinary URL of the Group logo (set on the group dashboard). Not editable here.
+   */
+  logoUrl?: string | null;
+  /**
+   * Controls whether the partner can sign in. Only approved partners can log in.
+   */
+  status: 'pending' | 'approved' | 'suspended';
+  source: 'self-signup' | 'group' | 'migrated';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'partners';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: string;
+  title: string;
+  description?: string | null;
+  /**
+   * Onward-sharing guidance for coaches (e.g. 'Share with clients', 'Coach only — confidential'). Not a visibility control; it is shown as a note on the resource.
+   */
+  sharing?: string | null;
+  /**
+   * Partner-only resources are invisible to non-partners.
+   */
+  accessLevel: 'public' | 'partner-only';
+  file: string | ProtectedMedia;
+  category?: string | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Private files for gated resources and shop products — delivered only via expiring links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protected-media".
+ */
+export interface ProtectedMedia {
+  id: string;
+  /**
+   * Optional internal label to identify this file.
+   */
+  label?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Thought-leadership publications shown on /insights.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights".
+ */
+export interface Insight {
+  id: string;
+  title: string;
+  /**
+   * Short card line (~15 words) shown on the insight tile.
+   */
+  excerpt?: string | null;
+  /**
+   * Fuller description (40–60 words) shown on the insight's own page. Blank lines start new paragraphs.
+   */
+  description?: string | null;
+  /**
+   * Type, e.g. Research or Insight. Drives the filter chips on /insights.
+   */
+  category?: string | null;
+  /**
+   * Partner-only insights are locked to approved partners on the page and the download link.
+   */
+  accessLevel: 'public' | 'partner-only';
+  /**
+   * Require an email (lead capture) before download. The visitor fills a short form; the lead is saved to Report Requests and pushed to Odoo CRM, then the download unlocks. Best left off for partner-only insights.
+   */
+  leadGated?: boolean | null;
+  /**
+   * Optional sharing note shown on the insight (e.g. 'For partner reference only. Please do not share outside the portal.').
+   */
+  sharing?: string | null;
+  /**
+   * The downloadable document (PDF, slides, etc.).
+   */
+  file: string | ProtectedMedia;
+  /**
+   * Primary download button label, e.g. 'Download the report' or 'View the findings'. Defaults to 'Download'.
+   */
+  buttonLabel?: string | null;
+  /**
+   * Optional second download (e.g. presentation slides alongside a report).
+   */
+  secondaryFile?: (string | null) | ProtectedMedia;
+  /**
+   * Label for the second download button, e.g. 'Download the slides'.
+   */
+  secondaryButtonLabel?: string | null;
+  author?: string | null;
+  publishedDate?: string | null;
+  /**
+   * Uncheck to hide this insight from the public /insights page.
+   */
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  title: string;
+  /**
+   * Short one-line summary shown on the shop tile (~15 words).
+   */
+  cardLine?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Other products a buyer needs first (prerequisites). Shown on the product page.
+   */
+  requires?: (string | Product)[] | null;
+  /**
+   * A free-text prerequisite for cases that are not a specific product (e.g. "At least one Zanga assessment or Employee Engagement Survey"). Shown on the product page.
+   */
+  requiresNote?: string | null;
+  /**
+   * Partner-only products are invisible to non-partners.
+   */
+  accessLevel: 'public' | 'partner-only';
+  /**
+   * Used for the shop category filter.
+   */
+  category?: ('Assessments' | 'Training' | 'Support Services') | null;
+  /**
+   * One row per currency. One currency is charged per order.
+   */
+  prices: {
+    currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
+    amount: number;
+    id?: string | null;
+  }[];
+  /**
+   * Optional. The digital file delivered after a verified payment. Leave empty for services — the order is recorded and the fulfilment team is notified instead.
+   */
+  file?: (string | null) | ProtectedMedia;
+  /**
+   * Assessment programme that needs cohort setup. On purchase, the buyer is emailed the pre-setup checklist and booking link (instead of the plain receipt) and sees the onboarding steps on the confirmation page.
+   */
+  needsOnboarding?: boolean | null;
+  /**
+   * Uncheck to hide from the shop without deleting.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  /**
+   * Unique human-readable reference used for tracking.
+   */
+  orderRef: string;
+  /**
+   * Set when the buyer is a logged-in partner.
+   */
+  partner?: (string | null) | Partner;
+  /**
+   * Set for guest checkout.
+   */
+  guestEmail?: string | null;
+  items: {
+    product: string | Product;
+    /**
+     * Snapshot of the product title at purchase.
+     */
+    title: string;
+    currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
+    amount: number;
+    id?: string | null;
+  }[];
+  currency: 'USD' | 'EUR' | 'GBP' | 'ZMW' | 'ZAR' | 'NGN' | 'KES' | 'UGX' | 'TZS' | 'RWF' | 'GHS' | 'MWK' | 'XOF';
+  total: number;
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  /**
+   * DPO transaction token, used for server-side verification.
+   */
+  dpoToken?: string | null;
+  /**
+   * Random secret in guest download links, so a guest can re-download from their receipt without logging in.
+   */
+  accessToken?: string | null;
+  /**
+   * Set automatically on payment: "Delivered" when every item has a downloadable file, otherwise "Paid — awaiting fulfilment" for the team to action. Mark "Delivered" once a service order is fulfilled.
+   */
+  fulfilmentStatus: 'pending' | 'awaiting' | 'delivered';
   updatedAt: string;
   createdAt: string;
 }
@@ -417,6 +785,34 @@ export interface PayloadLockedDocument {
         value: string | ReportRequest;
       } | null)
     | ({
+        relationTo: 'scorecard-results';
+        value: string | ScorecardResult;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: string | Partner;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: string | Resource;
+      } | null)
+    | ({
+        relationTo: 'insights';
+        value: string | Insight;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'protected-media';
+        value: string | ProtectedMedia;
+      } | null)
+    | ({
         relationTo: 'media';
         value: string | Media;
       } | null)
@@ -429,10 +825,15 @@ export interface PayloadLockedDocument {
         value: string | User;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
+  user:
+    | {
+        relationTo: 'partners';
+        value: string | Partner;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -442,10 +843,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: string;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
+  user:
+    | {
+        relationTo: 'partners';
+        value: string | Partner;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   key?: string | null;
   value?:
     | {
@@ -569,10 +975,177 @@ export interface ContactEnquiriesSelect<T extends boolean = true> {
  */
 export interface ReportRequestsSelect<T extends boolean = true> {
   email?: T;
+  name?: T;
+  organisation?: T;
   report?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scorecard-results_select".
+ */
+export interface ScorecardResultsSelect<T extends boolean = true> {
+  scoreappResultId?: T;
+  name?: T;
+  email?: T;
+  contactName?: T;
+  organisation?: T;
+  tier?: T;
+  stage?: T;
+  scorePercent?: T;
+  weakestPillar?: T;
+  moment?: T;
+  complete?: T;
+  event?: T;
+  tags?: T;
+  raw?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  label?: T;
+  firstName?: T;
+  lastName?: T;
+  phone?: T;
+  address?: T;
+  city?: T;
+  country?: T;
+  photoUrl?: T;
+  accountType?: T;
+  organisationName?: T;
+  group?: T;
+  logoUrl?: T;
+  status?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  sharing?: T;
+  accessLevel?: T;
+  file?: T;
+  category?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights_select".
+ */
+export interface InsightsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  description?: T;
+  category?: T;
+  accessLevel?: T;
+  leadGated?: T;
+  sharing?: T;
+  file?: T;
+  buttonLabel?: T;
+  secondaryFile?: T;
+  secondaryButtonLabel?: T;
+  author?: T;
+  publishedDate?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  cardLine?: T;
+  description?: T;
+  requires?: T;
+  requiresNote?: T;
+  accessLevel?: T;
+  category?: T;
+  prices?:
+    | T
+    | {
+        currency?: T;
+        amount?: T;
+        id?: T;
+      };
+  file?: T;
+  needsOnboarding?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderRef?: T;
+  partner?: T;
+  guestEmail?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        title?: T;
+        currency?: T;
+        amount?: T;
+        id?: T;
+      };
+  currency?: T;
+  total?: T;
+  paymentStatus?: T;
+  dpoToken?: T;
+  accessToken?: T;
+  fulfilmentStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "protected-media_select".
+ */
+export interface ProtectedMediaSelect<T extends boolean = true> {
+  label?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

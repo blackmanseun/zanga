@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useModal, type ModalKey } from '@/components/modal/ModalProvider'
+import CartButton from '@/components/shop/CartButton'
+import PartnerAccountMenu from '@/components/partners/PartnerAccountMenu'
 
 type SimpleLink = { label: string; href: string; hidden?: boolean; modal?: ModalKey }
 
@@ -154,7 +156,6 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  { type: 'link', label: 'Pricing', href: '/pricing' },
   {
     type: 'mega',
     label: 'Partners',
@@ -197,9 +198,7 @@ const navItems: NavItem[] = [
         {
           heading: 'Existing Partners',
           links: [
-            // Login lives on the Business Partner Login button for now — parked until a page exists.
-            { label: 'Business Partner Login', href: '#' },
-            { label: 'Partner Login (future)', href: '#' },
+            { label: 'Business Partner Login', href: '/partners/login' },
             { label: 'Contact Partner Team', href: '#', modal: 'book-a-demo' },
           ],
         },
@@ -208,51 +207,28 @@ const navItems: NavItem[] = [
   },
   {
     type: 'mega',
-    label: 'Resources',
+    label: 'Company',
     menu: {
       columns: [
         {
-          heading: 'Insights',
+          heading: 'About',
           links: [
-            { label: 'Articles', href: '#' },
-            { label: 'Guides', href: '#' },
-            { label: 'Reports', href: '#' },
-            { label: 'Webinars', href: '#' },
-            { label: 'Videos', href: '#' },
-            { label: 'Case Studies', href: '#' },
+            { label: 'About Us', href: '/about' },
+            { label: 'Contact', href: '/contact' },
           ],
         },
         {
-          heading: 'Research',
+          heading: 'Resources',
           links: [
-            { label: 'Africa Workforce Report', href: '#' },
-            { label: 'African Leadership Research', href: '#' },
-            { label: 'Cultural Intelligence', href: '#' },
-            { label: 'Employee Engagement', href: '#' },
-            { label: 'Stakeholder Sentiment', href: '#' },
-            { label: 'Benchmarks', href: '#' },
-          ],
-        },
-        {
-          heading: 'Help and Education',
-          links: [
-            { label: 'FAQs', href: '#' },
-            { label: 'Coach Resources', href: '#' },
-          ],
-        },
-        {
-          heading: 'Featured',
-          variant: 'promo',
-          links: [
-            { label: 'Latest Report', href: '#' },
-            { label: 'Upcoming Webinar', href: '#' },
-            { label: 'Featured Case Study', href: '#' },
+            { label: 'Resource Library', href: '/resources' },
+            { label: 'Insights', href: '/insights' },
           ],
         },
       ],
     },
   },
-  { type: 'link', label: 'About', href: '/about', hidden: true },
+  { type: 'link', label: 'Pricing', href: '/pricing' },
+  { type: 'link', label: 'Shop', href: '/shop' },
 ]
 
 type NavButton = SimpleLink & {
@@ -262,7 +238,7 @@ type NavButton = SimpleLink & {
 }
 
 const allNavButtons: NavButton[] = [
-  { label: 'Business Partner Login', href: '#', variant: 'solid', modal: 'partner-login-unavailable' },
+  { label: 'Business Partner Login', href: '/partners/login', variant: 'solid' },
 ]
 
 /** Links still on '#' have no page yet, so they're hidden until one exists. */
@@ -279,6 +255,9 @@ const visibleNavItems: NavItem[] = navItems.flatMap((item): NavItem[] => {
 })
 
 const navButtons = allNavButtons.filter((button) => button.modal || hasPage(button.href))
+// The partner login button is handled by PartnerAccountMenu — it swaps to a user
+// menu when a partner is signed in — so keep it out of the generic button list.
+const sessionlessNavButtons = navButtons.filter((button) => button.href !== '/partners/login')
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -486,7 +465,7 @@ export default function Header() {
             </nav>
 
             <div className="hidden lg:flex items-center gap-2">
-              {navButtons.map((button) => {
+              {sessionlessNavButtons.map((button) => {
                 const className = `text-xs font-semibold font-Montserrat transition-colors ${navButtonClasses(button.variant)}`
                 return button.modal ? (
                   <button key={button.label} type="button" onClick={() => openModal(button.modal!)} className={className}>
@@ -498,13 +477,17 @@ export default function Header() {
                   </Link>
                 )
               })}
+              <PartnerAccountMenu />
+              <CartButton />
             </div>
 
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle navigation"
-              className="lg:hidden text-gray-900 p-2"
-            >
+            <div className="flex items-center lg:hidden">
+              <CartButton />
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle navigation"
+                className="text-gray-900 p-2"
+              >
               {menuOpen ? (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -514,7 +497,8 @@ export default function Header() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               )}
-            </button>
+              </button>
+            </div>
           </div>
 
           {menuOpen && (
@@ -632,7 +616,7 @@ export default function Header() {
                   )
                 })}
                 <div className="flex flex-col gap-2 mt-3">
-                  {navButtons.map((button) => {
+                  {sessionlessNavButtons.map((button) => {
                     const className = `text-sm font-semibold font-Montserrat text-center transition-colors ${navButtonClasses(button.variant)}`
                     return button.modal ? (
                       <button
@@ -652,6 +636,7 @@ export default function Header() {
                       </Link>
                     )
                   })}
+                  <PartnerAccountMenu variant="mobile" onNavigate={() => setMenuOpen(false)} />
                 </div>
               </nav>
             </div>

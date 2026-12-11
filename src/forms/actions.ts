@@ -4,8 +4,13 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { HONEYPOT_FIELD, toOptionValue } from './options'
 import { createOdooLead, type OdooLead } from './odoo'
+import { mintInsightDownloadToken } from '@/lib/insightGate'
 
 export type FormResult = { ok: true } | { ok: false; error: string }
+
+export type InsightDownloadResult =
+  | { ok: true; downloadUrl: string }
+  | { ok: false; error: string }
 
 const GENERIC_ERROR = 'Something went wrong sending your details. Please try again in a moment.'
 
@@ -122,6 +127,75 @@ export async function submitReportRequest(formData: FormData): Promise<FormResul
       ],
     },
   )
+}
+
+/**
+ * Email-gated insight download. Captures a lead (saved to Report Requests and
+ * pushed to Odoo CRM), then returns a short-lived, signed download URL the
+ * visitor's browser can fetch. Bots that trip the honeypot still get the file
+ * (it is not secret) but never create a CRM lead.
+ */
+export async function requestInsightDownload(formData: FormData): Promise<InsightDownloadResult> {
+  const bot = isBot(formData)
+  const insightId = text(formData, 'insightId')
+  const name = text(formData, 'name')
+  const email = text(formData, 'email')
+  const organisation = text(formData, 'organisation')
+
+  if (!insightId || !email) {
+    return { ok: false, error: 'Please enter your name and email address.' }
+  }
+
+  let title = 'the report'
+  try {
+    const payload = await getPayload({ config })
+    const insight = (await payload.findByID({
+      collection: 'insights',
+      id: insightId,
+      depth: 0,
+      overrideAccess: true,
+    })) as { title?: string; leadGated?: boolean; published?: boolean } | null
+
+    // Only mint a token for a published, actually-gated insight.
+    if (!insight || insight.published === false || !insight.leadGated) {
+      return { ok: false, error: GENERIC_ERROR }
+    }
+    title = insight.title || title
+
+    if (!bot) {
+      await payload.create({
+        collection: 'report-requests',
+        data: {
+          email,
+          name: optional(name),
+          organisation: optional(organisation),
+          report: title,
+        } as never,
+      })
+    }
+  } catch (error) {
+    console.error('Failed to record insight download request', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+
+  if (!bot) {
+    await createOdooLead({
+      name: `Report download — ${title}`,
+      contactName: optional(name),
+      email,
+      company: optional(organisation),
+      details: [
+        ['Name', optional(name)],
+        ['Work email', email],
+        ['Organisation', optional(organisation)],
+        ['Report', title],
+        ['Source', 'Insights library download gate'],
+      ],
+    })
+  }
+
+  const token = mintInsightDownloadToken(insightId)
+  return { ok: true, downloadUrl: `/insights/${encodeURIComponent(insightId)}/download?t=${encodeURIComponent(token)}` }
 }
 
 export async function submitContactEnquiry(formData: FormData): Promise<FormResult> {

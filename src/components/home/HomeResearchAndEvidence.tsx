@@ -1,9 +1,30 @@
 import React from 'react'
+import Link from 'next/link'
 import { FiFileText, FiArrowRight } from 'react-icons/fi'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 import Reveal from '@/components/ui/Reveal'
-import OpenModalButton from '@/components/modal/OpenModalButton'
 
-export default function HomeResearchAndEvidence() {
+/** Link to the Human Capital Insights Report insight page, by title (ids are not stable across DBs). */
+async function getReportHref(): Promise<string> {
+  try {
+    const payload = await getPayload({ config })
+    const res = await payload.find({
+      collection: 'insights',
+      where: { title: { equals: 'Human Capital Insights Report 2026' } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const id = (res.docs[0] as { id?: string } | undefined)?.id
+    return id ? `/insights/${id}` : '/insights'
+  } catch {
+    return '/insights'
+  }
+}
+
+export default async function HomeResearchAndEvidence() {
+  const reportHref = await getReportHref()
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#282A30' }}>
       <div className="max-w-7xl mx-auto">
@@ -31,28 +52,26 @@ export default function HomeResearchAndEvidence() {
                 Featured Research
               </span>
               <h3 className="text-2xl md:text-[1.75rem] font-bold text-white mt-2 mb-3 font-MonaSans">
-                The Africa Workforce Report
+                Human Capital Insights Report 2026
               </h3>
               <p className="text-white/70 font-Montserrat leading-relaxed text-[16px] mb-6 max-w-2xl">
                 Explore what our data reveals about leadership capability, cultural values and the
                 future of work across African organisations.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <OpenModalButton
-                  modal="download-report"
+                <Link
+                  href={reportHref}
                   className="inline-flex items-center justify-center gap-2 bg-olive text-white px-7 py-3.5 rounded-md font-semibold text-sm hover:bg-olive/90 transition-colors font-Montserrat"
                 >
                   Download the Report
                   <FiArrowRight size={16} aria-hidden="true" />
-                </OpenModalButton>
-                {/* Greyed out until the research page is ready. */}
-                <span
-                  aria-disabled="true"
-                  title="Coming soon"
-                  className="inline-flex items-center justify-center gap-2 border border-white/15 text-white/40 px-7 py-3.5 rounded-md font-semibold text-sm font-Montserrat cursor-not-allowed"
+                </Link>
+                <Link
+                  href="/resources"
+                  className="inline-flex items-center justify-center gap-2 border border-white/15 text-white px-7 py-3.5 rounded-md font-semibold text-sm hover:bg-white/10 transition-colors font-Montserrat"
                 >
                   Explore Zanga Research
-                </span>
+                </Link>
               </div>
             </div>
 

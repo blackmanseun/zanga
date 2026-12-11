@@ -56,12 +56,14 @@ export default function DiligenceHero() {
                             Request a Demo
                             <FiArrowRight size={16} aria-hidden="true"/>
                         </OpenModalButton>
-                        <OpenModalButton
-                            modal="book-a-demo"
+                        <a
+                            href="https://zangametrics.scoreapp.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="inline-flex items-center justify-center gap-2 border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold text-base hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
                         >
-                            Talk to Zanga About Early Access
-                        </OpenModalButton>
+                            Take a Free Assessment
+                        </a>
                     </div>
                 </Reveal>
 

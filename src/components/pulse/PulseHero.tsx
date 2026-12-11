@@ -57,7 +57,14 @@ export default function PulseHero() {
                             Request a Demo
                             <FiArrowRight size={16} aria-hidden="true"/>
                         </OpenModalButton>
-                        {/* "Take a Free Assessment" button hidden until its page is ready. */}
+                        <a
+                            href="https://zangametrics.scoreapp.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 border border-terracotta text-terracotta px-8 py-3 rounded-md font-semibold text-base hover:bg-terracotta hover:text-white transition-colors font-Montserrat"
+                        >
+                            Take a Free Assessment
+                        </a>
                     </div>
                 </Reveal>
 
