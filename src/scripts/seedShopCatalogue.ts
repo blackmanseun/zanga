@@ -14,6 +14,8 @@
  * These are services with no downloadable file — fulfilment is manual, driven
  * by the internal order notification. Prerequisites that name a specific product
  * use `requires`; generic ones ("at least one assessment…") use `requiresNote`.
+ * Cohort programmes carry `onboarding: true` (needsOnboarding), which sends the
+ * buyer the pre-setup checklist + booking email in place of the plain receipt.
  */
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -34,6 +36,8 @@ type Item = {
   requiresNote?: string
   /** Shop visibility. Defaults to partner-only; only the public front-door products are 'public'. */
   access?: AccessLevel
+  /** Cohort programme: on purchase, sends the onboarding email and shows setup steps. */
+  onboarding?: boolean
 }
 
 const ITEMS: Item[] = [
@@ -42,6 +46,7 @@ const ITEMS: Item[] = [
     title: 'Zanga Leadership Competency Assessment',
     category: 'Assessments',
     priceUSD: 35,
+    onboarding: true,
     cardLine: 'See where a leader stands today across 14 competencies, with a report they can act on.',
     paragraphs: [
       "A 25-minute self-assessment built on Zanga's four pillars: Mindset, Relationships, Leadership and Execution.",
@@ -62,6 +67,7 @@ const ITEMS: Item[] = [
   {
     title: 'Personality Assessment',
     category: 'Assessments',
+    onboarding: true,
     priceUSD: 85,
     cardLine: 'Understand how someone prefers to think, communicate and work, before it becomes friction.',
     paragraphs: [
@@ -72,6 +78,7 @@ const ITEMS: Item[] = [
   {
     title: 'Zanga 360 Feedback to Manager Assessment (7 respondents)',
     category: 'Assessments',
+    onboarding: true,
     priceUSD: 120,
     cardLine: 'Show a manager how their leadership lands with the people around them.',
     paragraphs: [
@@ -82,6 +89,7 @@ const ITEMS: Item[] = [
   {
     title: 'Team Dynamics Map',
     category: 'Assessments',
+    onboarding: true,
     priceUSD: 200,
     cardLine: 'See how your team really works together, and where it gets stuck.',
     paragraphs: [
@@ -107,6 +115,7 @@ const ITEMS: Item[] = [
   {
     title: 'Employee Engagement Survey (up to 200 employees)',
     category: 'Assessments',
+    onboarding: true,
     priceUSD: 3500,
     cardLine: 'Find out what your people are experiencing before it shows up as resignations.',
     paragraphs: [
@@ -117,6 +126,7 @@ const ITEMS: Item[] = [
   {
     title: 'Employee Engagement Survey (above 200 but below 500 employees)',
     category: 'Assessments',
+    onboarding: true,
     priceUSD: 5000,
     cardLine: 'Compare how engagement differs across teams, sites and functions, and act where it matters.',
     paragraphs: [
@@ -175,6 +185,7 @@ const ITEMS: Item[] = [
   {
     title: 'Certification training (Zanga 2.0), min. 5, max. 20',
     category: 'Training',
+    onboarding: true,
     priceUSD: 980,
     access: 'public',
     cardLine: 'Become a certified Zanga practitioner and bring validated assessment into your client work.',
@@ -187,6 +198,7 @@ const ITEMS: Item[] = [
   {
     title: 'Masterclasses (120 mins) max. 20',
     category: 'Training',
+    onboarding: true,
     priceUSD: 600,
     cardLine: 'Two focused hours on a leadership challenge your team is facing right now.',
     paragraphs: [
@@ -198,6 +210,7 @@ const ITEMS: Item[] = [
   {
     title: 'E-Learning platform access',
     category: 'Training',
+    onboarding: true,
     priceUSD: 150,
     cardLine: 'Leadership development your people can take at their own pace, wherever they are.',
     paragraphs: [
@@ -299,6 +312,7 @@ if (mode === 'cleanup') {
       description: lexical(item.paragraphs),
       accessLevel: item.access ?? ('partner-only' as const),
       category: item.category,
+      needsOnboarding: item.onboarding ?? false,
       prices: [{ currency: 'USD' as const, amount: item.priceUSD }],
       requiresNote: item.requiresNote,
       active: true,

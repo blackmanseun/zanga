@@ -5,6 +5,7 @@
 import { sendEmail, type SendEmailResult } from './brevo'
 import { siteUrl } from '../lib/siteUrl'
 import { formatPrice } from '../components/shop/formatPrice'
+import { onboardingLinks, ONBOARDING_SETUP_WINDOW } from '../shop/onboarding'
 
 const TERRACOTTA = '#C05A36'
 const INK = '#2b2b2b'
@@ -62,6 +63,9 @@ function layout(contentHtml: string, preheader: string): string {
 
 const heading = (text: string) =>
   `<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:${INK};font-family:Arial,Helvetica,sans-serif">${escapeHtml(text)}</h1>`
+
+const subheading = (text: string) =>
+  `<p style="margin:24px 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${TERRACOTTA}">${escapeHtml(text)}</p>`
 
 /** New or migrated partner setting their password for the first time. */
 export function sendActivationEmail(args: {
@@ -178,6 +182,77 @@ export function sendOrderReceiptEmail(args: {
     to: args.to,
     subject: `Your Zanga order ${args.orderRef} is confirmed`,
     html: layout(content, `Your Zanga order ${args.orderRef} is confirmed.`),
+  })
+}
+
+/**
+ * Programme onboarding email, sent to the buyer after a verified payment INSTEAD
+ * of the plain receipt when the order contains a product flagged `needsOnboarding`.
+ * Confirms the order and asks the buyer (a coach/partner running the programme for
+ * their participants) to complete the pre-setup checklist so Zanga can build the
+ * cohort. Mirrors the client's "Assessment Programme Setup" template.
+ */
+export function sendOnboardingEmail(args: {
+  to: string
+  firstName?: string
+  orderRef: string
+  currency: string
+  items: ReceiptItem[]
+  total: number
+}): Promise<SendEmailResult> {
+  const { checklistUrl, bookingUrl, supportEmail, supportPhone } = onboardingLinks
+
+  const rows = args.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK}">
+            ${escapeHtml(item.title)}${
+              item.hasFile
+                ? `<br><a href="${escapeHtml(item.downloadUrl)}" style="font-size:13px;color:${TERRACOTTA};text-decoration:none;font-weight:600">Download →</a>`
+                : ''
+            }
+          </td>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK};text-align:right;white-space:nowrap">
+            ${escapeHtml(formatPrice(item.amount, args.currency))}
+          </td>
+        </tr>`,
+    )
+    .join('')
+
+  const table = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px">
+      ${rows}
+      <tr>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700">Total paid</td>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700;text-align:right;white-space:nowrap">
+          ${escapeHtml(formatPrice(args.total, args.currency))}
+        </td>
+      </tr>
+    </table>`
+
+  const content = `${heading('Your order is confirmed — one quick step to set up')}${greeting(args.firstName)}
+    ${para(`Your payment for order <strong>${escapeHtml(args.orderRef)}</strong> is confirmed. Thank you for choosing Zanga Metrics.`)}
+    ${subheading('Order summary')}
+    ${table}
+    ${subheading('Pre-setup checklist')}
+    ${para('To prepare the rollout of your assessment programme, please complete the checklist below so we have everything we need to set you up.')}
+    ${button(checklistUrl, 'Complete the checklist')}
+    ${subheading('Roles and responsibilities')}
+    ${para('As the main contact point with your client, you lead communication with the client and participants, and ensure the cohorts complete the required assessments on time. Our role is to support you with the technical backend — the platform and the resources to run a successful programme. If any of your end users have technical questions, you are welcome to direct them to our Support Desk.')}
+    ${subheading('Next steps')}
+    ${para(`Once we receive your checklist, we set up your cohort on the assessment platform and provide you with resources for monitoring and reporting. This usually takes ${escapeHtml(ONBOARDING_SETUP_WINDOW)}.`)}
+    ${subheading('Ongoing support')}
+    ${para('Have questions or hit a challenge along the way? Book a call with our support team, or reach us directly.')}
+    ${button(bookingUrl, 'Schedule a call')}
+    ${para(
+      `<span style="font-size:13px;color:${MUTED}">Email <a href="mailto:${escapeHtml(supportEmail)}" style="color:${TERRACOTTA};text-decoration:none">${escapeHtml(supportEmail)}</a> &nbsp;·&nbsp; Phone / WhatsApp <a href="tel:${escapeHtml(supportPhone.replace(/[^+\d]/g, ''))}" style="color:${TERRACOTTA};text-decoration:none">${escapeHtml(supportPhone)}</a></span>`,
+    )}`
+
+  return sendEmail({
+    to: args.to,
+    subject: `Action required: set up your Zanga programme (order ${args.orderRef})`,
+    html: layout(content, `Your Zanga order ${args.orderRef} is confirmed — complete your setup checklist.`),
   })
 }
 

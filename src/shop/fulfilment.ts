@@ -2,7 +2,11 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { verifyToken } from '@/lib/dpo'
 import { orderDownloadUrl } from '@/lib/orderLinks'
-import { sendOrderReceiptEmail, sendOrderNotificationEmail } from '@/email/partnerEmails'
+import {
+  sendOrderReceiptEmail,
+  sendOnboardingEmail,
+  sendOrderNotificationEmail,
+} from '@/email/partnerEmails'
 
 export type OrderItemView = { title: string; amount: number; downloadUrl: string; hasFile: boolean }
 export type OrderView = {
@@ -11,6 +15,8 @@ export type OrderView = {
   total: number
   email: string | null
   items: OrderItemView[]
+  /** True when any purchased product is a programme that needs cohort onboarding. */
+  needsOnboarding: boolean
 }
 
 export type FulfilmentResult =
@@ -21,7 +27,7 @@ export type FulfilmentResult =
 
 type PartnerRel = { id?: string; email?: string; firstName?: string } | string | null | undefined
 type RawItem = {
-  product?: { id?: string; file?: unknown } | string | null
+  product?: { id?: string; file?: unknown; needsOnboarding?: boolean } | string | null
   title?: string
   amount?: number
 }
@@ -55,11 +61,15 @@ const buyerEmail = (order: RawOrder): string | null =>
 
 function buildView(order: RawOrder): OrderView {
   const token = order.accessToken ?? ''
+  let needsOnboarding = false
   const items: OrderItemView[] = (order.items ?? []).map((item) => {
     const productId = relId(item.product) ?? ''
     const productObj =
-      item.product && typeof item.product === 'object' ? (item.product as { file?: unknown }) : null
+      item.product && typeof item.product === 'object'
+        ? (item.product as { file?: unknown; needsOnboarding?: boolean })
+        : null
     const hasFile = Boolean(productObj?.file)
+    if (productObj?.needsOnboarding) needsOnboarding = true
     return {
       title: item.title ?? 'Item',
       amount: typeof item.amount === 'number' ? item.amount : 0,
@@ -73,6 +83,7 @@ function buildView(order: RawOrder): OrderView {
     total: order.total,
     email: buyerEmail(order),
     items,
+    needsOnboarding,
   }
 }
 
@@ -173,10 +184,13 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
     return { status: 'unconfirmed' }
   }
 
-  // Send the receipt once, best-effort — a failed email never fails the order.
+  // Send the buyer email once, best-effort — a failed email never fails the order.
+  // Programme orders get the onboarding email (checklist + booking) in place of
+  // the plain receipt; it carries the same order summary and any download links.
   if (view.email) {
     try {
-      const result = await sendOrderReceiptEmail({
+      const sendBuyerEmail = view.needsOnboarding ? sendOnboardingEmail : sendOrderReceiptEmail
+      const result = await sendBuyerEmail({
         to: view.email,
         firstName: partnerObj(fresh.partner)?.firstName,
         orderRef: view.orderRef,
@@ -185,10 +199,10 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
         total: view.total,
       })
       if (!result.ok && !result.skipped) {
-        console.error(`Fulfilment: receipt email failed for ${orderRef}: ${result.error}`)
+        console.error(`Fulfilment: buyer email failed for ${orderRef}: ${result.error}`)
       }
     } catch (error) {
-      console.error(`Fulfilment: receipt email threw for ${orderRef}`, error)
+      console.error(`Fulfilment: buyer email threw for ${orderRef}`, error)
     }
   } else {
     console.error(`Fulfilment: order ${orderRef} is paid but has no buyer email for a receipt`)

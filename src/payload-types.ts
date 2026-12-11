@@ -628,6 +628,10 @@ export interface Product {
    */
   file?: (string | null) | ProtectedMedia;
   /**
+   * Assessment programme that needs cohort setup. On purchase, the buyer is emailed the pre-setup checklist and booking link (instead of the plain receipt) and sees the onboarding steps on the confirmation page.
+   */
+  needsOnboarding?: boolean | null;
+  /**
    * Uncheck to hide from the shop without deleting.
    */
   active?: boolean | null;
@@ -1094,6 +1098,7 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   file?: T;
+  needsOnboarding?: T;
   active?: T;
   updatedAt?: T;
   createdAt?: T;

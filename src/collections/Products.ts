@@ -108,6 +108,16 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: 'needsOnboarding',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Assessment programme that needs cohort setup. On purchase, the buyer is emailed the pre-setup checklist and booking link (instead of the plain receipt) and sees the onboarding steps on the confirmation page.',
+      },
+    },
+    {
       name: 'active',
       type: 'checkbox',
       defaultValue: true,

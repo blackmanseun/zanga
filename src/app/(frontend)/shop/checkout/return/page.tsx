@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { confirmAndFulfilOrder } from '@/shop/fulfilment'
 import { formatPrice } from '@/components/shop/formatPrice'
+import { onboardingLinks, ONBOARDING_SETUP_WINDOW } from '@/shop/onboarding'
 
 export const metadata = { title: 'Order confirmation — Zanga Shop' }
 
@@ -73,33 +74,83 @@ export default async function CheckoutReturnPage({
                 </div>
 
                 {/* Next steps */}
-                <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
-                  <h2 className="font-MonaSans text-lg font-bold text-gray-900">What happens next</h2>
-                  <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-600">
-                    Our team has been notified of your order and will be in touch
-                    {result.view.email ? (
-                      <>
-                        {' '}
-                        at{' '}
-                        <span className="font-semibold text-gray-800">{result.view.email}</span>
-                      </>
-                    ) : null}{' '}
-                    to arrange delivery and next steps.
-                    {anyDownloads
-                      ? ' Any downloadable items are available above and in your confirmation email.'
-                      : ''}
-                  </p>
-                  <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-600">
-                    Questions? Email{' '}
+                {result.view.needsOnboarding ? (
+                  <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h2 className="font-MonaSans text-lg font-bold text-gray-900">
+                      Complete your programme setup
+                    </h2>
+                    <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      To roll out your assessment programme, complete the short pre-setup checklist so
+                      we can set up your cohort. Once we have it, setup usually takes{' '}
+                      {ONBOARDING_SETUP_WINDOW}.
+                      {anyDownloads
+                        ? ' Any downloadable items are available above and in your confirmation email.'
+                        : ''}
+                    </p>
                     <a
-                      href="mailto:projects@zangametrics.com"
-                      className="font-semibold text-terracotta hover:underline"
+                      href={onboardingLinks.checklistUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-4 inline-block rounded-lg bg-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-white hover:opacity-90"
                     >
-                      projects@zangametrics.com
-                    </a>{' '}
-                    and quote your order reference.
-                  </p>
-                </div>
+                      Complete the checklist
+                    </a>
+                    <p className="mt-4 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      Prefer to talk it through first?{' '}
+                      <a
+                        href={onboardingLinks.bookingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-terracotta hover:underline"
+                      >
+                        Schedule a call
+                      </a>{' '}
+                      with our support team, or email{' '}
+                      <a
+                        href={`mailto:${onboardingLinks.supportEmail}`}
+                        className="font-semibold text-terracotta hover:underline"
+                      >
+                        {onboardingLinks.supportEmail}
+                      </a>{' '}
+                      (phone / WhatsApp {onboardingLinks.supportPhone}). We&rsquo;ve also sent these
+                      details to{' '}
+                      {result.view.email ? (
+                        <span className="font-semibold text-gray-800">{result.view.email}</span>
+                      ) : (
+                        'your email'
+                      )}
+                      .
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h2 className="font-MonaSans text-lg font-bold text-gray-900">What happens next</h2>
+                    <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      Our team has been notified of your order and will be in touch
+                      {result.view.email ? (
+                        <>
+                          {' '}
+                          at{' '}
+                          <span className="font-semibold text-gray-800">{result.view.email}</span>
+                        </>
+                      ) : null}{' '}
+                      to arrange delivery and next steps.
+                      {anyDownloads
+                        ? ' Any downloadable items are available above and in your confirmation email.'
+                        : ''}
+                    </p>
+                    <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      Questions? Email{' '}
+                      <a
+                        href="mailto:projects@zangametrics.com"
+                        className="font-semibold text-terracotta hover:underline"
+                      >
+                        projects@zangametrics.com
+                      </a>{' '}
+                      and quote your order reference.
+                    </p>
+                  </div>
+                )}
 
                 <Link
                   href="/shop"
