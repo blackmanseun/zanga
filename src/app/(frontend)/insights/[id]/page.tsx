@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import BoldZanga from '@/components/ui/BoldZanga'
 import InsightLeadForm from '@/components/insights/InsightLeadForm'
+import ContinueReading from '@/components/insights/ContinueReading'
 
 export const dynamic = 'force-dynamic'
 
@@ -149,12 +150,7 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
                     </div>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/90 to-transparent" />
                   </div>
-                  <a
-                    href="#get-the-report"
-                    className="mt-2 inline-flex items-center gap-1.5 font-Montserrat text-sm font-semibold text-terracotta transition-colors hover:text-terracotta-dark"
-                  >
-                    Continue reading <span aria-hidden="true">↓</span>
-                  </a>
+                  <ContinueReading />
                 </div>
               ) : (
                 <div className="space-y-4">
