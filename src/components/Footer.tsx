@@ -17,12 +17,10 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
     },
     {
         heading: 'Company',
-        hidden: true,
         links: [
             {label: 'Coach Login', href: '#'},
             {label: 'Insights', href: '/insights'},
             {label: 'Big Data Report', href: '/big-data-report'},
-            {label: 'Contact', href: '/contact'},
         ],
     },
     {
