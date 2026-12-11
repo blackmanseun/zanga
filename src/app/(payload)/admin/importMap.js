@@ -30,6 +30,7 @@ import { NavLinks as NavLinks_efcc7fec2af44371f7fed5d0104659dd } from '@/compone
 import { DashboardCards as DashboardCards_9c21098ac352369d0e38dea76aeb29ce } from '@/components/admin/DashboardCards'
 import { DashboardPartnersGroup as DashboardPartnersGroup_ba87c887d3591dc824d86230a29a6017 } from '@/components/admin/DashboardPartnersGroup'
 import { LoginHeading as LoginHeading_15c8d6a7796d3d55d17110b644a7c95b } from '@/components/admin/LoginHeading'
+import { ShowPasswordToggle as ShowPasswordToggle_1e39c55a0607f32e527bd611abddad25 } from '@/components/admin/ShowPasswordToggle'
 import { AuthChrome as AuthChrome_94e6c1ab63ca0840c4aecac7ede6b0af } from '@/components/admin/AuthChrome'
 import { CloudinaryClientUploadHandler as CloudinaryClientUploadHandler_d082512b0d29edcf3859a7c92c33e4db } from '@jhb.software/payload-cloudinary-plugin/client'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -75,6 +76,7 @@ export const importMap = {
   "@/components/admin/DashboardCards#DashboardCards": DashboardCards_9c21098ac352369d0e38dea76aeb29ce,
   "@/components/admin/DashboardPartnersGroup#DashboardPartnersGroup": DashboardPartnersGroup_ba87c887d3591dc824d86230a29a6017,
   "@/components/admin/LoginHeading#LoginHeading": LoginHeading_15c8d6a7796d3d55d17110b644a7c95b,
+  "@/components/admin/ShowPasswordToggle#ShowPasswordToggle": ShowPasswordToggle_1e39c55a0607f32e527bd611abddad25,
   "@/components/admin/AuthChrome#AuthChrome": AuthChrome_94e6c1ab63ca0840c4aecac7ede6b0af,
   "@jhb.software/payload-cloudinary-plugin/client#CloudinaryClientUploadHandler": CloudinaryClientUploadHandler_d082512b0d29edcf3859a7c92c33e4db,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,

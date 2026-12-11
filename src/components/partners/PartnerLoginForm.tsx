@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import { FiEye, FiEyeOff } from 'react-icons/fi'
 import { inputClasses, labelClasses, FormError } from '@/components/modal/ModalFormFields'
 
 /**
@@ -12,6 +13,7 @@ import { inputClasses, labelClasses, FormError } from '@/components/modal/ModalF
 export default function PartnerLoginForm() {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -57,7 +59,25 @@ export default function PartnerLoginForm() {
             Forgot password?
           </Link>
         </div>
-        <input id="li-password" name="password" type="password" required autoComplete="current-password" className={inputClasses} />
+        <div className="relative">
+          <input
+            id="li-password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            required
+            autoComplete="current-password"
+            className={`${inputClasses} pr-11`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:text-olive"
+          >
+            {showPassword ? <FiEyeOff size={18} aria-hidden="true" /> : <FiEye size={18} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
       <FormError message={error} />
       <button

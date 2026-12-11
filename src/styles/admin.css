@@ -174,6 +174,38 @@ body:has(.template-minimal) .login__brand {
   color: var(--theme-elevation-500);
 }
 
+/* Show/hide password toggle injected onto the login password field
+   (ShowPasswordToggle). The wrapper is made the positioning parent; the button's
+   top/right are set in JS from the input's box (the wrapper also holds the
+   label). Input padding keeps the typed text clear of the icon. */
+.zanga-pw-field {
+  position: relative;
+}
+
+.zanga-pw-input {
+  padding-right: calc(var(--base) * 2.25) !important;
+}
+
+.zanga-pw-toggle {
+  position: absolute;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--theme-elevation-400);
+  line-height: 0;
+}
+
+.zanga-pw-toggle:hover,
+.zanga-pw-toggle:focus-visible {
+  color: var(--theme-elevation-700);
+  outline: none;
+}
+
 /* Right column: brand/photo panel with the testimonial overlay. Rendered on
    every admin page by the provider, but hidden unless an auth screen is showing. */
 .zanga-login-panel {

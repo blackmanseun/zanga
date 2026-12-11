@@ -92,7 +92,10 @@ export default buildConfig({
         '@/components/admin/DashboardCards#DashboardCards',
         '@/components/admin/DashboardPartnersGroup#DashboardPartnersGroup',
       ],
-      beforeLogin: ['@/components/admin/LoginHeading#LoginHeading'],
+      beforeLogin: [
+        '@/components/admin/LoginHeading#LoginHeading',
+        '@/components/admin/ShowPasswordToggle#ShowPasswordToggle',
+      ],
       providers: ['@/components/admin/AuthChrome#AuthChrome'],
       views: {
         partnerApprovals: {
