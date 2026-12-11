@@ -1,9 +1,7 @@
 /**
  * Seed the real 2027 Zanga shop catalogue (19 products) from the client's
- * "Product Descriptions and Payment Options" doc. Replaces the placeholder
- * products seeded by seedShopPlaceholders.ts.
+ * "Product Descriptions and Payment Options" doc.
  *
- *   npx payload run src/scripts/seedShopPlaceholders.ts cleanup   # remove placeholders first
  *   npx payload run src/scripts/seedShopCatalogue.ts create
  *   npx payload run src/scripts/seedShopCatalogue.ts cleanup       # remove the 17 again
  *
