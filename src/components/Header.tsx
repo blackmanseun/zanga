@@ -207,8 +207,7 @@ const navItems: NavItem[] = [
   },
   {
     type: 'mega',
-    label: 'Company',
-    menu: {
+    label: 'Company', menu: {
       columns: [
         {
           heading: 'About',

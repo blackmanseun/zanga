@@ -5,7 +5,12 @@
 import { sendEmail, type SendEmailResult } from './brevo'
 import { siteUrl } from '../lib/siteUrl'
 import { formatPrice } from '../components/shop/formatPrice'
-import { onboardingLinks, ONBOARDING_SETUP_WINDOW } from '../shop/onboarding'
+import {
+  onboardingLinks,
+  ONBOARDING_SETUP_WINDOW,
+  publicDetailsFormUrl,
+  PUBLIC_DETAILS_REVIEW_WINDOW,
+} from '../shop/onboarding'
 
 const TERRACOTTA = '#C05A36'
 const INK = '#2b2b2b'
@@ -253,6 +258,78 @@ export function sendOnboardingEmail(args: {
     to: args.to,
     subject: `Action required: set up your Zanga programme (order ${args.orderRef})`,
     html: layout(content, `Your Zanga order ${args.orderRef} is confirmed — complete your setup checklist.`),
+  })
+}
+
+/**
+ * Public-product details email, sent to the buyer after a verified payment INSTEAD
+ * of the plain receipt when the order contains a public product. Confirms the order
+ * and asks the buyer to submit the required information via the Zoho form so the team
+ * can process it and feed back within the review window. Mirrors the client's
+ * "Thank You for Your Purchase — Let's Get You Started" template.
+ */
+export function sendPublicDetailsEmail(args: {
+  to: string
+  firstName?: string
+  orderRef: string
+  currency: string
+  items: ReceiptItem[]
+  total: number
+}): Promise<SendEmailResult> {
+  const { supportEmail, supportPhone } = onboardingLinks
+  const anyDownloads = args.items.some((item) => item.hasFile)
+
+  const rows = args.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK}">
+            ${escapeHtml(item.title)}${
+              item.hasFile
+                ? `<br><a href="${escapeHtml(item.downloadUrl)}" style="font-size:13px;color:${TERRACOTTA};text-decoration:none;font-weight:600">Download →</a>`
+                : ''
+            }
+          </td>
+          <td style="padding:12px 0;border-bottom:1px solid #ececec;font-size:14px;color:${INK};text-align:right;white-space:nowrap">
+            ${escapeHtml(formatPrice(item.amount, args.currency))}
+          </td>
+        </tr>`,
+    )
+    .join('')
+
+  const table = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px">
+      ${rows}
+      <tr>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700">Total paid</td>
+        <td style="padding:14px 0 0;font-size:15px;color:${INK};font-weight:700;text-align:right;white-space:nowrap">
+          ${escapeHtml(formatPrice(args.total, args.currency))}
+        </td>
+      </tr>
+    </table>`
+
+  const content = `${heading("Thank you for your purchase — let's get you started")}${greeting(args.firstName)}
+    ${para(`Thank you for choosing Zanga African Metrics. Your payment for order <strong>${escapeHtml(args.orderRef)}</strong> is confirmed.`)}
+    ${subheading('Order summary')}
+    ${table}
+    ${subheading('One quick step')}
+    ${para('To help us process your order, please complete the short form below with the required information.')}
+    ${button(publicDetailsFormUrl, 'Submit your details')}
+    ${para(`Once your details have been submitted, our team will review the information and provide feedback within ${escapeHtml(PUBLIC_DETAILS_REVIEW_WINDOW)}.`)}
+    ${
+      anyDownloads
+        ? para(`<span style="font-size:13px;color:${MUTED}">Keep this email — the download links above let you access your files at any time.</span>`)
+        : ''
+    }
+    ${subheading('Need assistance?')}
+    ${para(
+      `<span style="font-size:13px;color:${MUTED}">Contact us at <a href="mailto:${escapeHtml(supportEmail)}" style="color:${TERRACOTTA};text-decoration:none">${escapeHtml(supportEmail)}</a> &nbsp;·&nbsp; Phone / WhatsApp <a href="tel:${escapeHtml(supportPhone.replace(/[^+\d]/g, ''))}" style="color:${TERRACOTTA};text-decoration:none">${escapeHtml(supportPhone)}</a></span>`,
+    )}`
+
+  return sendEmail({
+    to: args.to,
+    subject: `Thank you for your Zanga order ${args.orderRef} — one quick step`,
+    html: layout(content, `Your Zanga order ${args.orderRef} is confirmed — submit your details so we can get started.`),
   })
 }
 
