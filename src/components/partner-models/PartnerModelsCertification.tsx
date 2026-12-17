@@ -12,7 +12,7 @@ const paragraphs: string[] = [
 
 export default function PartnerModelsCertification() {
     return (
-        <section className="md:py-20 py-14 px-4 sm:px-6 lg:px-8 bg-white">
+        <section id="certification" className="scroll-mt-24 md:py-20 py-14 px-4 sm:px-6 lg:px-8 bg-white">
             <div className="max-w-7xl mx-auto">
                 <span className="text-olive text-sm uppercase tracking-widest font-Montserrat font-semibold">
                     Certification
