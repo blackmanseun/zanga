@@ -20,6 +20,48 @@ const people: Person[] = [
     linkedin: 'https://www.linkedin.com/in/davison-kapakyulu-3b65a621/',
     image: img('davison-kapakyulu'),
   },
+  {
+    name: 'Blessed Katsuro',
+    role: 'Brand and Marketing ROI Lead',
+    linkedin: 'https://www.linkedin.com/in/blessed-t-k-6aa547104/',
+    image: img('blessed-katsuro'),
+  },
+  {
+    name: 'Dinah Thole',
+    role: 'Customer Experience',
+    linkedin: 'https://www.linkedin.com/in/dinah-thole-58168a246/',
+    image: img('dinah-thole'),
+  },
+  {
+    name: 'Doreen Malavanu',
+    role: 'Business Psychology & HR Product Development Lead',
+    linkedin: 'https://www.linkedin.com/in/doreen-malavanu-865a631a7/',
+    image: img('doreen-malavanu'),
+  },
+  {
+    name: 'Emmanuel Fungaloko',
+    role: 'Head of Client Delievery and Projects',
+    linkedin: 'https://www.linkedin.com/in/ef98/',
+    image: img('emmanuel-fungaloko'),
+  },
+  {
+    name: 'Sumile Mwale',
+    role: 'Head of Sales',
+    linkedin: 'https://www.linkedin.com/in/sumilie-chisanga-6a0a1145/',
+    image: img('sumile-mwale'),
+  },
+  {
+    name: 'Taidah Kaonga',
+    role: 'Customer Service Associate',
+    linkedin: 'https://www.linkedin.com/in/taida-kaonga-993015109/',
+    image: img('taidah-kaonga'),
+  },
+  {
+    name: 'Taizya Kabwe',
+    role: 'Operations Associate',
+    linkedin: 'https://www.linkedin.com/in/taizya-phiri-1b5a93159/',
+    image: img('taizya-kabwe'),
+  },
 ]
 
 export default function AboutLeadership() {
@@ -42,7 +84,7 @@ export default function AboutLeadership() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {people.map((person, i) => (
             <div key={i}>
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gray-100 border border-gray-200 mb-5">

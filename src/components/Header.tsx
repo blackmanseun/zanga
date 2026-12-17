@@ -125,8 +125,8 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  // Psychometric Assessments and the Explore promo column are still parked in git history while their
-  // pages don't exist — only the Leadership and Workforce columns (both live) are shown for now.
+  // The Explore promo column is still parked in git history while its targets don't exist —
+  // the Leadership, Psychometric and Workforce columns (all live) are shown for now.
   {
     type: 'mega',
     label: 'Assessments',
@@ -140,6 +140,16 @@ const navItems: NavItem[] = [
             { label: '360° Feedback Leadership Assessment', href: '/assessments/leadership-assessments#leadership-360' },
             { label: 'Leadership Potential Assessment', href: '/assessments/leadership-assessments#leadership-potential-assessment' },
             { label: 'Executive Leadership Assessment', href: '/assessments/leadership-assessments#executive-leadership-assessment' },
+          ],
+        },
+        {
+          heading: 'Psychometric Assessments',
+          headingHref: '/assessments/psychometric-assessments',
+          links: [
+            { label: 'Zanga Personality Assessment', href: '/assessments/psychometric-assessments#zanga-personality-assessment' },
+            { label: 'Zanga Personality Assessment at a Glance', href: '/assessments/psychometric-assessments#zanga-at-a-glance' },
+            { label: 'What You Receive', href: '/assessments/psychometric-assessments#what-you-receive' },
+            { label: 'Assessment FAQs', href: '/assessments/psychometric-assessments#assessment-faqs' },
           ],
         },
         {
