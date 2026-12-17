@@ -60,10 +60,9 @@ const navItems: NavItem[] = [
           heading: 'Start Here',
           variant: 'promo',
           links: [
-            { label: 'Not sure which Zanga tool you need?', href: '#' },
-            { label: 'Discover the wider intelligence ecosystem', href: '#' },
-            { label: 'Explore our latest research', href: '#' },
-            { label: 'Talk to us about your organisation', href: '/contact', hidden: true },
+            { label: 'Not sure which Zanga tool you need?', href: '#', modal: 'book-a-demo' },
+            { label: 'Explore our latest research', href: '/insights' },
+            { label: 'Talk to us about your organisation', href: '/contact' },
           ],
         },
       ],
@@ -125,8 +124,8 @@ const navItems: NavItem[] = [
       ],
     },
   },
-  // Psychometric Assessments and the Explore promo column are still parked in git history while their
-  // pages don't exist — only the Leadership and Workforce columns (both live) are shown for now.
+  // The Explore promo column is still parked in git history while its targets don't exist —
+  // the Leadership, Psychometric and Workforce columns (all live) are shown for now.
   {
     type: 'mega',
     label: 'Assessments',
@@ -140,6 +139,16 @@ const navItems: NavItem[] = [
             { label: '360° Feedback Leadership Assessment', href: '/assessments/leadership-assessments#leadership-360' },
             { label: 'Leadership Potential Assessment', href: '/assessments/leadership-assessments#leadership-potential-assessment' },
             { label: 'Executive Leadership Assessment', href: '/assessments/leadership-assessments#executive-leadership-assessment' },
+          ],
+        },
+        {
+          heading: 'Psychometric Assessments',
+          headingHref: '/assessments/psychometric-assessments',
+          links: [
+            { label: 'Zanga Personality Assessment', href: '/assessments/psychometric-assessments#zanga-personality-assessment' },
+            { label: 'Zanga Personality Assessment at a Glance', href: '/assessments/psychometric-assessments#zanga-at-a-glance' },
+            { label: 'What You Receive', href: '/assessments/psychometric-assessments#what-you-receive' },
+            { label: 'Assessment FAQs', href: '/assessments/psychometric-assessments#assessment-faqs' },
           ],
         },
         {
@@ -179,20 +188,18 @@ const navItems: NavItem[] = [
           links: [
             { label: 'Benefits', href: '/partners/become-a-partner#benefits' },
             { label: 'Commercial Models', href: '/partners/become-a-partner#commercial-models' },
-            // No section yet — parked on '#' so the filter hides them until one exists.
-            { label: 'Certification', href: '#' },
-            { label: 'Implementation Support', href: '#' },
-            { label: 'Market Rights', href: '#' },
+            { label: 'Certification', href: '/partners/partner-models#certification' },
+            { label: 'Implementation Support', href: '/partners/partner-models#process' },
+            { label: 'Market Rights', href: '/partners/partner-models#commercial' },
           ],
         },
         {
           heading: 'Partner Resources',
           links: [
             { label: 'Partner FAQs', href: '/partners/become-a-partner#partner-faqs' },
-            // No section yet — parked on '#' so the filter hides them until one exists.
-            { label: 'Sales Materials', href: '#' },
-            { label: 'Certification Information', href: '#' },
-            { label: 'Support', href: '#' },
+            { label: 'Sales Materials', href: '/resources' },
+            { label: 'Certification Information', href: '/partners/partner-models#certification' },
+            { label: 'Support', href: '/contact' },
           ],
         },
         {
@@ -207,8 +214,7 @@ const navItems: NavItem[] = [
   },
   {
     type: 'mega',
-    label: 'Company',
-    menu: {
+    label: 'Company', menu: {
       columns: [
         {
           heading: 'About',
@@ -241,15 +247,16 @@ const allNavButtons: NavButton[] = [
   { label: 'Business Partner Login', href: '/partners/login', variant: 'solid' },
 ]
 
-/** Links still on '#' have no page yet, so they're hidden until one exists. */
 const hasPage = (href?: string) => !!href && href !== '#'
 
+// Every link is shown, including ones still parked on '#' with no page yet.
+// Only links explicitly flagged `hidden` are withheld.
 const visibleNavItems: NavItem[] = navItems.flatMap((item): NavItem[] => {
-  if (item.type === 'link') return !item.hidden && hasPage(item.href) ? [item] : []
+  if (item.type === 'link') return !item.hidden ? [item] : []
 
   const columns = item.menu.columns.flatMap((column): MegaColumn[] => {
-    const links = column.links?.filter((link) => !link.hidden && (link.modal || hasPage(link.href)))
-    return links?.length || hasPage(column.headingHref) ? [{ ...column, links }] : []
+    const links = column.links?.filter((link) => !link.hidden)
+    return links?.length || column.headingHref ? [{ ...column, links }] : []
   })
   return columns.length ? [{ ...item, menu: { ...item.menu, columns } }] : []
 })

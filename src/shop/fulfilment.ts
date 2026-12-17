@@ -5,6 +5,7 @@ import { orderDownloadUrl } from '@/lib/orderLinks'
 import {
   sendOrderReceiptEmail,
   sendOnboardingEmail,
+  sendPublicDetailsEmail,
   sendOrderNotificationEmail,
 } from '@/email/partnerEmails'
 
@@ -17,6 +18,8 @@ export type OrderView = {
   items: OrderItemView[]
   /** True when any purchased product is a programme that needs cohort onboarding. */
   needsOnboarding: boolean
+  /** True when any purchased product is public (drives the details-form flow). */
+  isPublicOrder: boolean
 }
 
 export type FulfilmentResult =
@@ -27,7 +30,10 @@ export type FulfilmentResult =
 
 type PartnerRel = { id?: string; email?: string; firstName?: string } | string | null | undefined
 type RawItem = {
-  product?: { id?: string; file?: unknown; needsOnboarding?: boolean } | string | null
+  product?:
+    | { id?: string; file?: unknown; needsOnboarding?: boolean; accessLevel?: string }
+    | string
+    | null
   title?: string
   amount?: number
 }
@@ -62,14 +68,16 @@ const buyerEmail = (order: RawOrder): string | null =>
 function buildView(order: RawOrder): OrderView {
   const token = order.accessToken ?? ''
   let needsOnboarding = false
+  let isPublicOrder = false
   const items: OrderItemView[] = (order.items ?? []).map((item) => {
     const productId = relId(item.product) ?? ''
     const productObj =
       item.product && typeof item.product === 'object'
-        ? (item.product as { file?: unknown; needsOnboarding?: boolean })
+        ? (item.product as { file?: unknown; needsOnboarding?: boolean; accessLevel?: string })
         : null
     const hasFile = Boolean(productObj?.file)
     if (productObj?.needsOnboarding) needsOnboarding = true
+    if (productObj?.accessLevel === 'public') isPublicOrder = true
     return {
       title: item.title ?? 'Item',
       amount: typeof item.amount === 'number' ? item.amount : 0,
@@ -84,6 +92,7 @@ function buildView(order: RawOrder): OrderView {
     email: buyerEmail(order),
     items,
     needsOnboarding,
+    isPublicOrder,
   }
 }
 
@@ -185,11 +194,16 @@ export async function confirmAndFulfilOrder(orderRef: string): Promise<Fulfilmen
   }
 
   // Send the buyer email once, best-effort — a failed email never fails the order.
-  // Programme orders get the onboarding email (checklist + booking) in place of
-  // the plain receipt; it carries the same order summary and any download links.
+  // Programme orders get the onboarding email (checklist + booking); public orders
+  // get the details-form email (submit details → team review); everything else gets
+  // the plain receipt. All carry the same order summary and any download links.
   if (view.email) {
     try {
-      const sendBuyerEmail = view.needsOnboarding ? sendOnboardingEmail : sendOrderReceiptEmail
+      const sendBuyerEmail = view.needsOnboarding
+        ? sendOnboardingEmail
+        : view.isPublicOrder
+          ? sendPublicDetailsEmail
+          : sendOrderReceiptEmail
       const result = await sendBuyerEmail({
         to: view.email,
         firstName: partnerObj(fresh.partner)?.firstName,

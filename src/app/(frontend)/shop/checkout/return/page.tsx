@@ -2,7 +2,12 @@ import React from 'react'
 import Link from 'next/link'
 import { confirmAndFulfilOrder } from '@/shop/fulfilment'
 import { formatPrice } from '@/components/shop/formatPrice'
-import { onboardingLinks, ONBOARDING_SETUP_WINDOW } from '@/shop/onboarding'
+import {
+  onboardingLinks,
+  ONBOARDING_SETUP_WINDOW,
+  publicDetailsFormUrl,
+  PUBLIC_DETAILS_REVIEW_WINDOW,
+} from '@/shop/onboarding'
 
 export const metadata = { title: 'Order confirmation — Zanga Shop' }
 
@@ -114,6 +119,45 @@ export default async function CheckoutReturnPage({
                       </a>{' '}
                       (phone / WhatsApp {onboardingLinks.supportPhone}). We&rsquo;ve also sent these
                       details to{' '}
+                      {result.view.email ? (
+                        <span className="font-semibold text-gray-800">{result.view.email}</span>
+                      ) : (
+                        'your email'
+                      )}
+                      .
+                    </p>
+                  </div>
+                ) : result.view.isPublicOrder ? (
+                  <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h2 className="font-MonaSans text-lg font-bold text-gray-900">
+                      One quick step to get started
+                    </h2>
+                    <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      To help us process your order, please complete the short form with the required
+                      information. Once your details are in, our team will review them and provide
+                      feedback within {PUBLIC_DETAILS_REVIEW_WINDOW}.
+                      {anyDownloads
+                        ? ' Any downloadable items are available above and in your confirmation email.'
+                        : ''}
+                    </p>
+                    <a
+                      href={publicDetailsFormUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-4 inline-block rounded-lg bg-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-white hover:opacity-90"
+                    >
+                      Submit your details
+                    </a>
+                    <p className="mt-4 font-Montserrat text-sm leading-relaxed text-gray-600">
+                      Need assistance? Email{' '}
+                      <a
+                        href={`mailto:${onboardingLinks.supportEmail}`}
+                        className="font-semibold text-terracotta hover:underline"
+                      >
+                        {onboardingLinks.supportEmail}
+                      </a>{' '}
+                      or contact us on {onboardingLinks.supportPhone} (WhatsApp / Call). We&rsquo;ve
+                      also sent these details to{' '}
                       {result.view.email ? (
                         <span className="font-semibold text-gray-800">{result.view.email}</span>
                       ) : (

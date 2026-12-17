@@ -26,3 +26,17 @@ export const onboardingLinks = {
 
 /** Typical time to set a cohort up once the checklist is in, shown to the buyer. */
 export const ONBOARDING_SETUP_WINDOW = '48 hours'
+
+/**
+ * Post-purchase details form for PUBLIC shop products. After a verified payment for
+ * a public product, the buyer is asked to submit the required information via this
+ * Zoho form so the team can process the order and feed back within the review
+ * window. Support contacts are shared with the onboarding flow above. Env-backed so
+ * the form can be swapped without a code deploy.
+ */
+export const publicDetailsFormUrl =
+  process.env.PUBLIC_DETAILS_FORM_URL ||
+  'https://forms.zohopublic.com/zangaafricanmetrics1/form/ParticipantListTest/formperma/hf9Kcj94pbjQZ7wcdoivS6KvJlFBjTkY5ILxH0dHfk0'
+
+/** Typical turnaround for the team to review a submitted public-order details form. */
+export const PUBLIC_DETAILS_REVIEW_WINDOW = '48 hours'

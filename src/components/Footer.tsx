@@ -1,13 +1,16 @@
+'use client'
+
 import React from 'react'
 import Link from 'next/link'
+import { openNavMenu } from '@/components/Header'
 
-const footerColumns: { heading: string; hidden?: boolean; links: { label: string; href: string; hidden?: boolean }[] }[] = [
+const footerColumns: { heading: string; hidden?: boolean; links: { label: string; href: string; hidden?: boolean; menu?: string }[] }[] = [
     {
         heading: 'Navigate',
         links: [
-            {label: 'Solutions', href: '#'},
-            {label: 'Products', href: '#'},
-            {label: 'Assessments', href: '#'},
+            {label: 'Solutions', href: '#', menu: 'Solutions'},
+            {label: 'Products', href: '#', menu: 'Products'},
+            {label: 'Assessments', href: '#', menu: 'Assessments'},
             {label: 'Pricing', href: '/pricing'},
             {label: 'Partners', href: '/partners/become-a-partner'},
             {label: 'Resources', href: '/resources'},
@@ -18,13 +21,14 @@ const footerColumns: { heading: string; hidden?: boolean; links: { label: string
     {
         heading: 'Company',
         links: [
-            {label: 'Coach Login', href: '#'},
+            {label: 'Business Partner Login', href: '/partners/login'},
             {label: 'Insights', href: '/insights'},
             {label: 'Human Capital Insights Report 2026', href: '/insights/6b19a3431052096daf5a3c40'},
         ],
     },
     {
         heading: 'Legal',
+        hidden: true,
         links: [
             {label: 'Privacy Policy', href: '#'},
             {label: 'Terms of Service', href: '#'},
@@ -57,12 +61,13 @@ const socialLinks = [
     },
 ]
 
-/** Links still on '#' have no page yet, so they're hidden until one exists. */
 const hasPage = (href: string) => href !== '#'
 
+// Every link is shown, including ones still parked on '#' with no page yet.
+// Only links explicitly flagged `hidden` are withheld.
 const visibleFooterColumns = footerColumns
     .filter((column) => !column.hidden)
-    .map((column) => ({...column, links: column.links.filter((link) => !link.hidden && hasPage(link.href))}))
+    .map((column) => ({...column, links: column.links.filter((link) => !link.hidden)}))
     .filter((column) => column.links.length > 0)
 
 const visibleSocialLinks = socialLinks.filter((social) => hasPage(social.href))
@@ -124,12 +129,25 @@ export default function Footer() {
                             <ul className="space-y-3">
                                 {column.links.map((link) => (
                                     <li key={link.label}>
-                                        <Link
-                                            href={link.href}
-                                            className="text-gray-500 hover:text-gray-900 text-md transition-colors font-Montserrat"
-                                        >
-                                            {link.label}
-                                        </Link>
+                                        {link.menu ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    window.scrollTo({top: 0, behavior: 'smooth'})
+                                                    openNavMenu(link.menu!)
+                                                }}
+                                                className="text-left text-gray-500 hover:text-gray-900 text-md transition-colors font-Montserrat"
+                                            >
+                                                {link.label}
+                                            </button>
+                                        ) : (
+                                            <Link
+                                                href={link.href}
+                                                className="text-gray-500 hover:text-gray-900 text-md transition-colors font-Montserrat"
+                                            >
+                                                {link.label}
+                                            </Link>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
