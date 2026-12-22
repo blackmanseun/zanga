@@ -5,7 +5,17 @@ import ShopProductCard from './ShopProductCard'
 import CurrencySelect from './CurrencySelect'
 import type { ShopProduct } from './shopTypes'
 
-export default function ShopGrid({ products }: { products: ShopProduct[] }) {
+export default function ShopGrid({
+  products,
+  hidePartnerBadge = false,
+  hrefBase = '/shop',
+  onOpenDetails,
+}: {
+  products: ShopProduct[]
+  hidePartnerBadge?: boolean
+  hrefBase?: string
+  onOpenDetails?: (id: string) => void
+}) {
   return (
     <>
       <div className="mb-8 flex items-center justify-between gap-4">
@@ -27,7 +37,13 @@ export default function ShopGrid({ products }: { products: ShopProduct[] }) {
       ) : (
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
-            <ShopProductCard key={p.id} product={p} />
+            <ShopProductCard
+              key={p.id}
+              product={p}
+              hidePartnerBadge={hidePartnerBadge}
+              hrefBase={hrefBase}
+              onOpenDetails={onOpenDetails}
+            />
           ))}
         </div>
       )}

@@ -11,6 +11,17 @@ export type ShopProduct = {
   accessLevel: 'public' | 'partner-only' | string
   category?: string | null
   prices: PriceRow[]
+  /** Cover image URL (uploaded or auto-generated branded cover); null when none. */
+  image?: string | null
+}
+
+/** Pull the URL off a populated media upload (depth >= 1), or null. */
+export function mediaUrl(m: unknown): string | null {
+  if (m && typeof m === 'object' && 'url' in m) {
+    const u = (m as { url?: unknown }).url
+    return typeof u === 'string' && u ? u : null
+  }
+  return null
 }
 
 /** A line in the cart. Digital goods, so quantity is always 1. */

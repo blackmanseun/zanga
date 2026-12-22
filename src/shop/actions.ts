@@ -15,6 +15,11 @@ export type CheckoutInput = {
   currency: string
   /** Required for guest checkout; ignored when a partner is logged in. */
   guestEmail?: string
+  /**
+   * Where DPO returns to. '/partners/shop' keeps signed-in partners inside the
+   * dashboard; anything else falls back to the main site shop ('/shop').
+   */
+  returnBase?: string
 }
 
 export type CheckoutResult = { ok: true; redirectUrl: string } | { ok: false; error: string }
@@ -65,6 +70,9 @@ export async function startCheckout(input: CheckoutInput): Promise<CheckoutResul
   }
   // Safe after the whitelist check above; narrows string → the currency union.
   const currency = currencyInput as Currency
+
+  // Only the portal base is honoured; everything else returns to the main shop.
+  const returnBase = input?.returnBase === '/partners/shop' ? '/partners/shop' : '/shop'
 
   const ids = Array.from(new Set((input?.items ?? []).map((i) => String(i?.productId || '')).filter(Boolean)))
   if (ids.length === 0) {
@@ -161,8 +169,8 @@ export async function startCheckout(input: CheckoutInput): Promise<CheckoutResul
     currency,
     companyRef: orderRef,
     serviceDescription: `Zanga Shop order ${orderRef} (${items.length} item${items.length === 1 ? '' : 's'})`,
-    redirectUrl: `${siteUrl()}/shop/checkout/return?order=${encodeURIComponent(orderRef)}`,
-    backUrl: `${siteUrl()}/shop/cart`,
+    redirectUrl: `${siteUrl()}${returnBase}/checkout/return?order=${encodeURIComponent(orderRef)}`,
+    backUrl: `${siteUrl()}${returnBase}/cart`,
     customerEmail: partner?.email || guestEmail,
   })
 

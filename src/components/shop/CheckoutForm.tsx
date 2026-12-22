@@ -17,9 +17,16 @@ type Props = {
   partnerFirstName: string | null
   /** False when DPO isn't configured on the server; the pay button is then disabled. */
   paymentAvailable: boolean
+  /** '/shop' (main site) or '/partners/shop' (dashboard) — drives links and the DPO return. */
+  basePath?: string
 }
 
-export default function CheckoutForm({ partnerEmail, partnerFirstName, paymentAvailable }: Props) {
+export default function CheckoutForm({
+  partnerEmail,
+  partnerFirstName,
+  paymentAvailable,
+  basePath = '/shop',
+}: Props) {
   const { hydrated, items, currency, subtotal, unavailableCount } = useShop()
   const [guestEmail, setGuestEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -34,7 +41,7 @@ export default function CheckoutForm({ partnerEmail, partnerFirstName, paymentAv
       <div className="py-16 text-center">
         <p className="mb-6 font-Montserrat text-gray-500">Your cart is empty.</p>
         <Link
-          href="/shop"
+          href={basePath}
           className="inline-block rounded-full bg-terracotta px-8 py-3 font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
         >
           Browse the shop
@@ -58,6 +65,7 @@ export default function CheckoutForm({ partnerEmail, partnerFirstName, paymentAv
         items: items.map((i) => ({ productId: i.productId })),
         currency,
         guestEmail: partnerEmail ? undefined : guestEmail.trim().toLowerCase(),
+        returnBase: basePath,
       })
       if (result.ok) {
         // Hand off to the DPO hosted payment page. The cart is cleared on the
@@ -204,7 +212,7 @@ export default function CheckoutForm({ partnerEmail, partnerFirstName, paymentAv
           </button>
 
           <Link
-            href="/shop/cart"
+            href={`${basePath}/cart`}
             className="mt-3 block text-center font-Montserrat text-sm font-semibold text-gray-500 hover:text-terracotta"
           >
             Back to cart

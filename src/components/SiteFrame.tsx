@@ -18,6 +18,17 @@ const BARE_PREFIXES = [
   '/partners/signup',
   '/partners/reset',
   '/partners/activate',
+  // The partner dashboard is self-contained, with its own sidebar chrome (see
+  // PartnerDashboardChrome), so these routes skip the site Header/Footer.
+  '/partners/account',
+  '/partners/shop',
+  '/partners/getting-started',
+  '/partners/about-zanga',
+  '/partners/assessments',
+  '/partners/marketing',
+  '/partners/orders',
+  '/partners/coaches',
+  '/partners/profile',
 ]
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {

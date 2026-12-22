@@ -30,7 +30,7 @@ function PaymentIcons() {
 }
 
 /** Full-page cart (the drawer is the quick view; this is the review page). */
-export default function CartView() {
+export default function CartView({ basePath = '/shop' }: { basePath?: string }) {
   const { hydrated, items, removeItem, clear, currency, subtotal, unavailableCount } = useShop()
 
   if (!hydrated) {
@@ -42,7 +42,7 @@ export default function CartView() {
       <div className="py-16 text-center">
         <p className="mb-6 font-Montserrat text-gray-500">Your cart is empty.</p>
         <Link
-          href="/shop"
+          href={basePath}
           className="inline-block rounded-full bg-terracotta px-8 py-3 font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
         >
           Browse the shop
@@ -75,7 +75,7 @@ export default function CartView() {
                   <ProductThumb title={item.title} category={item.category} className="h-16 w-16" />
                   <div className="min-w-0">
                     <Link
-                      href={`/shop/${item.productId}`}
+                      href={`${basePath}/${item.productId}`}
                       className="font-MonaSans font-semibold leading-snug text-gray-900 hover:text-terracotta"
                     >
                       {item.title}
@@ -121,7 +121,7 @@ export default function CartView() {
 
         <div className="mt-6 flex items-center justify-between">
           <Link
-            href="/shop"
+            href={basePath}
             className="inline-flex items-center gap-1.5 font-Montserrat text-sm font-semibold text-terracotta hover:underline"
           >
             <span aria-hidden="true">&larr;</span> Continue Shopping
@@ -182,7 +182,7 @@ export default function CartView() {
             </button>
           ) : (
             <Link
-              href="/shop/checkout"
+              href={`${basePath}/checkout`}
               className="mt-5 block w-full rounded-xl bg-terracotta px-6 py-3.5 text-center font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
             >
               Proceed to Checkout &rarr;

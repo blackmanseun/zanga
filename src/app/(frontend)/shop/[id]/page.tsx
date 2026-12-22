@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import LexicalContent from '@/components/shop/LexicalContent'
 import ShopBuyPanel from '@/components/shop/ShopBuyPanel'
-import type { PriceRow, ShopProduct } from '@/components/shop/shopTypes'
+import { mediaUrl, type PriceRow, type ShopProduct } from '@/components/shop/shopTypes'
 
 // Reads the signed-in user (partner-only products are gated), so never cache.
 export const dynamic = 'force-dynamic'
@@ -22,6 +22,7 @@ type ProductDoc = {
   prices?: PriceRow[]
   requires?: (RequiredProduct | string)[] | null
   requiresNote?: string | null
+  image?: unknown
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -74,6 +75,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
           {/* Main */}
           <div className="lg:col-span-2">
+            {mediaUrl(doc.image) ? (
+              <div className="mb-6 overflow-hidden rounded-2xl border border-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={mediaUrl(doc.image) as string}
+                  alt={doc.title}
+                  className="aspect-[2/1] w-full object-cover object-center"
+                />
+              </div>
+            ) : null}
             {isPartnerOnly ? (
               <span className="mb-3 inline-block rounded-full bg-olive/15 px-2 py-0.5 font-Montserrat text-xs font-semibold text-olive-dark">
                 Partner only
