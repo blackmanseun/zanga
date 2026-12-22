@@ -592,6 +592,10 @@ export interface Product {
    * Short one-line summary shown on the shop tile (~15 words).
    */
   cardLine?: string | null;
+  /**
+   * Shown on the shop card and product page. Leave empty to use an auto-generated branded cover (seedProductCovers script).
+   */
+  image?: (string | null) | Media;
   description?: {
     root: {
       type: string;
@@ -1095,6 +1099,7 @@ export interface InsightsSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   cardLine?: T;
+  image?: T;
   description?: T;
   requires?: T;
   requiresNote?: T;

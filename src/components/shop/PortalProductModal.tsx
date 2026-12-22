@@ -68,6 +68,17 @@ export default function PortalProductModal({
           <div className="p-6 md:p-10">
             <ModalHeader eyebrow="Product" title={product.title} onClose={onClose} />
 
+            {product.image ? (
+              <div className="mb-6 mt-2 overflow-hidden rounded-xl border border-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  className="aspect-[2/1] w-full object-cover object-center"
+                />
+              </div>
+            ) : null}
+
             <LexicalContent value={product.description} />
 
             {hasPrerequisites ? (

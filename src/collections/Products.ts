@@ -34,6 +34,15 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Shown on the shop card and product page. Leave empty to use an auto-generated branded cover (seedProductCovers script).',
+      },
+    },
+    {
       name: 'description',
       type: 'richText',
     },

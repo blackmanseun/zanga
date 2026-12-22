@@ -33,7 +33,7 @@ export default function ShopProductCard({
 
   return (
     <div
-      className={`flex flex-col rounded-xl border border-gray-100 bg-gray-50 p-7 transition-shadow hover:shadow-md ${
+      className={`flex flex-col overflow-hidden rounded-xl border border-gray-100 bg-gray-50 transition-shadow hover:shadow-md ${
         cardClickable ? 'group cursor-pointer' : ''
       }`}
       {...(cardClickable
@@ -50,6 +50,18 @@ export default function ShopProductCard({
           }
         : {})}
     >
+      {product.image ? (
+        <div className="relative aspect-[2/1] w-full overflow-hidden border-b border-gray-100 bg-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={product.image}
+            alt={product.title}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            loading="lazy"
+          />
+        </div>
+      ) : null}
+      <div className="flex flex-1 flex-col p-7">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         {product.category ? (
           <span className="rounded-full bg-terracotta/10 px-2 py-0.5 font-Montserrat text-xs font-semibold text-terracotta">
@@ -101,6 +113,7 @@ export default function ShopProductCard({
             Add to cart
           </button>
         )}
+      </div>
       </div>
     </div>
   )

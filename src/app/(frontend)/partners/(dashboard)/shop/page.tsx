@@ -4,7 +4,7 @@ import { getDashboardPartner } from '@/partners/dashboardData'
 import CartButton from '@/components/shop/CartButton'
 import PortalShop from '@/components/shop/PortalShop'
 import { richTextExcerpt } from '@/components/shop/richTextExcerpt'
-import type { PriceRow } from '@/components/shop/shopTypes'
+import { mediaUrl, type PriceRow } from '@/components/shop/shopTypes'
 import type { PortalProduct } from '@/components/shop/portalShopTypes'
 
 export const metadata = { title: 'Shop — Partner dashboard' }
@@ -22,6 +22,7 @@ type ProductDoc = {
   prices?: PriceRow[]
   requires?: (RequiredProduct | string)[] | null
   requiresNote?: string | null
+  image?: unknown
 }
 
 export default async function PartnerShopPage({
@@ -59,6 +60,7 @@ export default async function PartnerShopPage({
     accessLevel: p.accessLevel || 'public',
     category: p.category || null,
     prices: Array.isArray(p.prices) ? p.prices : [],
+    image: mediaUrl(p.image),
     description: p.description,
     requiredProducts: (Array.isArray(p.requires) ? p.requires : [])
       .map((r) => (typeof r === 'object' && r ? r : null))

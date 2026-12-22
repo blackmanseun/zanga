@@ -7,7 +7,7 @@ import ShopHero from '@/components/shop/ShopHero'
 import ShopGrid from '@/components/shop/ShopGrid'
 import ShopCta from '@/components/shop/ShopCta'
 import { richTextExcerpt } from '@/components/shop/richTextExcerpt'
-import type { PriceRow, ShopProduct } from '@/components/shop/shopTypes'
+import { mediaUrl, type PriceRow, type ShopProduct } from '@/components/shop/shopTypes'
 
 export const metadata = { title: 'Shop — Zanga' }
 // Reads the signed-in user (to reveal partner-only products), so never cache.
@@ -21,6 +21,7 @@ type ProductDoc = {
   accessLevel?: string
   category?: string
   prices?: PriceRow[]
+  image?: unknown
 }
 
 type AuthedUser = { id: string; collection?: string; status?: string } | null
@@ -49,7 +50,8 @@ export default async function ShopPage({
       overrideAccess: false,
       user,
       where: { active: { equals: true } },
-      depth: 0,
+      // depth 1 so each product's cover image upload resolves to a URL.
+      depth: 1,
       limit: 200,
       sort: '-createdAt',
     })
@@ -76,6 +78,7 @@ export default async function ShopPage({
     accessLevel: p.accessLevel || 'public',
     category: p.category || null,
     prices: Array.isArray(p.prices) ? p.prices : [],
+    image: mediaUrl(p.image),
   }))
 
   // Categories present on the visible products, for the filter chips.
