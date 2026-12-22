@@ -6,12 +6,19 @@ import { useShop } from './ShopProvider'
 import { amountIn, type ShopProduct } from './shopTypes'
 import { formatPrice } from './formatPrice'
 
-export default function ShopProductCard({ product }: { product: ShopProduct }) {
+export default function ShopProductCard({
+  product,
+  hidePartnerBadge = false,
+}: {
+  product: ShopProduct
+  /** The portal shop is all partner-only, so the badge is redundant there. */
+  hidePartnerBadge?: boolean
+}) {
   const { currency, addItem, has } = useShop()
   const price = amountIn(product.prices, currency)
   const inCart = has(product.id)
   const available = typeof price === 'number'
-  const isPartnerOnly = product.accessLevel === 'partner-only'
+  const isPartnerOnly = product.accessLevel === 'partner-only' && !hidePartnerBadge
 
   return (
     <div className="flex flex-col rounded-xl border border-gray-100 bg-gray-50 p-7 transition-shadow hover:shadow-md">
