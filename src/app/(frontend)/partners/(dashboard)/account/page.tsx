@@ -2,6 +2,9 @@ import React from 'react'
 import Link from 'next/link'
 import { getDashboardPartner } from '@/partners/dashboardData'
 import type { Coach } from '@/partners/groupActions'
+import PortalTour, { TakeTourButton } from '@/components/partners/PortalTour'
+import { RESOURCE_SECTIONS } from '@/partners/resourceSections'
+import { SectionGlyph } from '@/components/partners/ResourceSectionIcons'
 
 export const metadata = { title: 'Partner dashboard — Zanga' }
 export const dynamic = 'force-dynamic'
@@ -27,16 +30,6 @@ const QUICK_ACTIONS: { href: string; title: string; desc: string; icon: React.Re
     ),
   },
   {
-    href: '/partners/resources',
-    title: 'Partner resources',
-    desc: 'Guides, templates and sales materials to download.',
-    icon: (
-      <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a2 2 0 012-2h9a2 2 0 012 2v16l-6-3-6 3V5z" />
-      </svg>
-    ),
-  },
-  {
     href: '/partners/orders',
     title: 'Your orders',
     desc: 'Review purchases and download your files.',
@@ -44,17 +37,6 @@ const QUICK_ACTIONS: { href: string; title: string; desc: string; icon: React.Re
       <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h16v16l-2.5-1.5L15 20l-3-1.5L9 20l-2.5-1.5L4 20V4z" />
         <path strokeLinecap="round" strokeLinejoin="round" d="M8 9h8M8 13h5" />
-      </svg>
-    ),
-  },
-  {
-    href: '/partners/profile',
-    title: 'Edit your profile',
-    desc: 'Update your details, photo and password.',
-    icon: (
-      <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 20a7 7 0 0114 0" />
       </svg>
     ),
   },
@@ -130,16 +112,102 @@ export default async function PartnerOverviewPage() {
 
   return (
     <div className="space-y-8">
-      {/* Greeting hero */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
-        <h2 className="font-MonaSans text-2xl font-bold text-gray-800 sm:text-3xl">
-          Welcome{greetingName ? `, ${greetingName}` : ''}
-        </h2>
-        <p className="mt-2 max-w-2xl font-Montserrat text-sm text-gray-500">
-          {isGroup
-            ? 'Manage your organization, coaches, resources and orders — all from one place.'
-            : 'Here’s everything you need as a Zanga partner — resources, the shop, your orders and your profile.'}
+      {/* First-time guided tour (auto-runs once; replayable via the button below) */}
+      <PortalTour />
+
+      {/* Welcome — what the portal is for and what you'll find */}
+      <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
+        {/* Light decorative bubbles on the right, echoing the resource covers */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-terracotta/[0.07]"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-12 right-48 h-28 w-28 rounded-full bg-terracotta/[0.06]"
+        />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="font-Montserrat text-sm font-semibold text-terracotta">
+              Welcome{greetingName ? `, ${greetingName}` : ''}
+            </p>
+            <h2 className="mt-1 font-MonaSans text-2xl font-bold leading-tight text-gray-800">
+              Bring deeper insight to every client,
+              <br />
+              and the support to win your next one.
+            </h2>
+            <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-500">
+              Congratulations on becoming a certified Zanga coach. This portal brings together the
+              resources you need to deliver, sell and grow your coaching practice with Zanga.
+            </p>
+            <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-500">
+              You will find guides for preparing and running debriefs, templates for setting up a
+              360, and materials to help you introduce our products to new clients. Every resource
+              uses the same Zanga Competency Framework and cultural dimensions you trained on, so
+              your client conversations stay consistent with what their reports show.
+            </p>
+          </div>
+          <TakeTourButton />
+        </div>
+        <p className="relative mt-4 font-Montserrat text-xs text-gray-400">
+          New here? Take the quick tour to see where everything lives, then explore at your own pace.
         </p>
+      </div>
+
+      {/* Explore the portal — the four resource sections */}
+      <div>
+        <h3 className="mb-4 font-MonaSans text-lg font-semibold text-gray-800">
+          Explore the portal
+        </h3>
+        <div
+          data-tour="tour-explore"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {RESOURCE_SECTIONS.map((s) => (
+            <Link
+              key={s.slug}
+              href={s.href}
+              className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-6 text-left transition-colors hover:border-terracotta/40 hover:bg-terracotta/5"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-terracotta/10 text-terracotta">
+                <SectionGlyph slug={s.slug} className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 font-MonaSans text-base font-semibold text-gray-800">
+                  {s.cardTitle}
+                  <span className="text-terracotta transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </span>
+                <span className="mt-1 block font-Montserrat text-sm leading-relaxed text-gray-500">
+                  {s.signpost}
+                </span>
+              </span>
+            </Link>
+          ))}
+          {QUICK_ACTIONS.map((a) => (
+            <Link
+              key={a.href}
+              href={a.href}
+              className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-6 text-left transition-colors hover:border-terracotta/40 hover:bg-terracotta/5"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-terracotta/10 text-terracotta">
+                {a.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 font-MonaSans text-base font-semibold text-gray-800">
+                  {a.title}
+                  <span className="text-terracotta transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </span>
+                <span className="mt-1 block font-Montserrat text-sm leading-relaxed text-gray-500">
+                  {a.desc}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Organization (group accounts) */}
@@ -247,27 +315,6 @@ export default async function PartnerOverviewPage() {
         </div>
       )}
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {QUICK_ACTIONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-6 text-left transition-colors hover:border-terracotta/40 hover:bg-terracotta/5"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-terracotta/10 text-terracotta">
-              {a.icon}
-            </span>
-            <span className="min-w-0">
-              <span className="flex items-center gap-1.5 font-MonaSans text-base font-semibold text-gray-800">
-                {a.title}
-                <span className="text-terracotta transition-transform group-hover:translate-x-0.5">→</span>
-              </span>
-              <span className="mt-1 block font-Montserrat text-sm text-gray-500">{a.desc}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
     </div>
   )
 }

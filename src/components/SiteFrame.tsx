@@ -22,7 +22,10 @@ const BARE_PREFIXES = [
   // PartnerDashboardChrome), so these routes skip the site Header/Footer.
   '/partners/account',
   '/partners/shop',
-  '/partners/resources',
+  '/partners/getting-started',
+  '/partners/about-zanga',
+  '/partners/assessments',
+  '/partners/marketing',
   '/partners/orders',
   '/partners/coaches',
   '/partners/profile',

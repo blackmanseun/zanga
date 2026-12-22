@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import CartDrawer from '@/components/shop/CartDrawer'
+import { RESOURCE_SECTIONS } from '@/partners/resourceSections'
+import { SectionGlyph } from '@/components/partners/ResourceSectionIcons'
 
 type NavDef = {
   href: string
@@ -27,13 +29,6 @@ function IconShop() {
     </svg>
   )
 }
-function IconResources() {
-  return (
-    <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a2 2 0 012-2h9a2 2 0 012 2v16l-6-3-6 3V5z" />
-    </svg>
-  )
-}
 function IconOrders() {
   return (
     <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
@@ -50,14 +45,6 @@ function IconCoaches() {
     </svg>
   )
 }
-function IconProfile() {
-  return (
-    <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 20a7 7 0 0114 0" />
-    </svg>
-  )
-}
 function IconLogout() {
   return (
     <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
@@ -71,13 +58,16 @@ function IconLogout() {
 function buildNav(isGroup: boolean): NavDef[] {
   return [
     { href: '/partners/account', label: 'Overview', icon: <IconOverview /> },
+    ...RESOURCE_SECTIONS.map((s) => ({
+      href: s.href,
+      label: s.navLabel,
+      icon: <SectionGlyph slug={s.slug} />,
+    })),
     { href: '/partners/shop', label: 'Shop', icon: <IconShop /> },
-    { href: '/partners/resources', label: 'Resources', icon: <IconResources /> },
     { href: '/partners/orders', label: 'Orders', icon: <IconOrders /> },
     ...(isGroup
       ? [{ href: '/partners/coaches', label: 'Coaches', icon: <IconCoaches /> }]
       : []),
-    { href: '/partners/profile', label: 'Profile', icon: <IconProfile /> },
   ]
 }
 
@@ -153,17 +143,18 @@ export default function PartnerDashboardChrome({
       {/* Logo */}
       <div className="flex items-center gap-2 px-6 pb-8 pt-7">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/zanga-logo.png" alt="Zanga" className="h-10 w-auto" />
+        <img src="/images/zanga-logo.png" alt="Zanga" className="h-12 w-auto" />
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-1.5 px-3">
+      <nav data-tour="tour-sidebar" className="flex-1 space-y-1.5 px-3">
         {nav.map((item) => {
           const active = isActive(item.href)
           return (
             <Link
               key={item.href}
               href={item.href}
+              data-tour={`tour-nav-${item.href.split('/').pop()}`}
               onClick={() => setSidebarOpen(false)}
               className={`group relative flex w-full items-center gap-4 rounded-xl px-4 py-3.5 font-Montserrat text-sm transition-colors ${
                 active
@@ -240,6 +231,7 @@ export default function PartnerDashboardChrome({
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
+                data-tour="tour-account"
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
@@ -352,7 +344,7 @@ export default function PartnerDashboardChrome({
       </div>
 
       {/* Cart drawer (the site chrome is bypassed on the dashboard, so host it here) */}
-      <CartDrawer />
+      <CartDrawer basePath="/partners/shop" />
     </div>
   )
 }

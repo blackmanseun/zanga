@@ -16,17 +16,23 @@ function TrashIcon({ className = 'h-4 w-4' }: { className?: string }) {
   )
 }
 
-export default function CartDrawer() {
+export default function CartDrawer({ basePath = '/shop' }: { basePath?: string }) {
   const { isOpen, closeCart, items, removeItem, currency, subtotal, unavailableCount, count } = useShop()
 
-  // Close on Escape.
+  // Close on Escape and lock page scroll while open (no double scroll bars).
   useEffect(() => {
     if (!isOpen) return
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    root.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeCart()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKey)
+    }
   }, [isOpen, closeCart])
 
   return (
@@ -88,7 +94,7 @@ export default function CartDrawer() {
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <p className="mb-6 font-Montserrat text-gray-500">Your cart is empty.</p>
             <Link
-              href="/shop"
+              href={basePath}
               onClick={closeCart}
               className="rounded-full bg-terracotta px-8 py-3 font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
             >
@@ -109,7 +115,7 @@ export default function CartDrawer() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <Link
-                            href={`/shop/${item.productId}`}
+                            href={`${basePath}/${item.productId}`}
                             onClick={closeCart}
                             className="font-MonaSans text-sm font-semibold leading-snug text-gray-900 hover:text-terracotta"
                           >
@@ -194,7 +200,7 @@ export default function CartDrawer() {
                 </button>
               ) : (
                 <Link
-                  href="/shop/checkout"
+                  href={`${basePath}/checkout`}
                   onClick={closeCart}
                   className="mb-2 block w-full rounded-xl bg-terracotta px-6 py-3 text-center font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-terracotta/90"
                 >
@@ -202,7 +208,7 @@ export default function CartDrawer() {
                 </Link>
               )}
               <Link
-                href="/shop/cart"
+                href={`${basePath}/cart`}
                 onClick={closeCart}
                 className="block w-full rounded-xl border border-terracotta px-6 py-2.5 text-center font-Montserrat text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta/10"
               >

@@ -8,9 +8,13 @@ import type { ShopProduct } from './shopTypes'
 export default function ShopGrid({
   products,
   hidePartnerBadge = false,
+  hrefBase = '/shop',
+  onOpenDetails,
 }: {
   products: ShopProduct[]
   hidePartnerBadge?: boolean
+  hrefBase?: string
+  onOpenDetails?: (id: string) => void
 }) {
   return (
     <>
@@ -33,7 +37,13 @@ export default function ShopGrid({
       ) : (
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
-            <ShopProductCard key={p.id} product={p} hidePartnerBadge={hidePartnerBadge} />
+            <ShopProductCard
+              key={p.id}
+              product={p}
+              hidePartnerBadge={hidePartnerBadge}
+              hrefBase={hrefBase}
+              onOpenDetails={onOpenDetails}
+            />
           ))}
         </div>
       )}

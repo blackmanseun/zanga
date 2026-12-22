@@ -121,7 +121,7 @@ export default async function PartnerOrders({ partnerId }: { partnerId: string }
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-MonaSans text-lg font-semibold text-gray-800">Your orders</h2>
         <Link
-          href="/shop"
+          href="/partners/shop"
           className="font-Montserrat text-sm font-semibold text-terracotta hover:underline"
         >
           Browse the shop →
@@ -198,7 +198,7 @@ function EmptyState() {
         When you buy from the shop, your orders and download links will appear here.
       </p>
       <Link
-        href="/shop"
+        href="/partners/shop"
         className="mt-6 inline-flex items-center rounded-full bg-olive px-6 py-2.5 font-Montserrat text-sm font-semibold text-white transition-colors hover:bg-olive/90"
       >
         Browse the shop

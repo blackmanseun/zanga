@@ -1,13 +1,16 @@
 import React from 'react'
 import Link from 'next/link'
 import { getDashboardPartner } from '@/partners/dashboardData'
-import ShopGrid from '@/components/shop/ShopGrid'
 import CartButton from '@/components/shop/CartButton'
+import PortalShop from '@/components/shop/PortalShop'
 import { richTextExcerpt } from '@/components/shop/richTextExcerpt'
-import type { PriceRow, ShopProduct } from '@/components/shop/shopTypes'
+import type { PriceRow } from '@/components/shop/shopTypes'
+import type { PortalProduct } from '@/components/shop/portalShopTypes'
 
 export const metadata = { title: 'Shop — Partner dashboard' }
 export const dynamic = 'force-dynamic'
+
+type RequiredProduct = { id: string; title?: string | null }
 
 type ProductDoc = {
   id: string
@@ -17,6 +20,8 @@ type ProductDoc = {
   accessLevel?: string
   category?: string
   prices?: PriceRow[]
+  requires?: (RequiredProduct | string)[] | null
+  requiresNote?: string | null
 }
 
 export default async function PartnerShopPage({
@@ -39,13 +44,14 @@ export default async function PartnerShopPage({
       where: {
         and: [{ active: { equals: true } }, { accessLevel: { equals: 'partner-only' } }],
       },
-      depth: 0,
+      // depth 1 so each product's prerequisite links resolve for the details modal.
+      depth: 1,
       limit: 200,
       sort: '-createdAt',
     })
     .catch(() => ({ docs: [] as unknown[] }))
 
-  const allProducts: ShopProduct[] = (result.docs as unknown[] as ProductDoc[]).map((p) => ({
+  const allProducts: PortalProduct[] = (result.docs as unknown[] as ProductDoc[]).map((p) => ({
     id: String(p.id),
     title: p.title,
     // Prefer the client's ~15-word card line; fall back to the rich-text excerpt.
@@ -53,6 +59,12 @@ export default async function PartnerShopPage({
     accessLevel: p.accessLevel || 'public',
     category: p.category || null,
     prices: Array.isArray(p.prices) ? p.prices : [],
+    description: p.description,
+    requiredProducts: (Array.isArray(p.requires) ? p.requires : [])
+      .map((r) => (typeof r === 'object' && r ? r : null))
+      .filter((r): r is RequiredProduct => Boolean(r && r.title))
+      .map((r) => ({ id: String(r.id), title: r.title as string })),
+    requiresNote: p.requiresNote ?? null,
   }))
 
   // Categories present on the visible products, for the filter chips.
@@ -101,7 +113,7 @@ export default async function PartnerShopPage({
             </div>
           ) : null}
 
-          <ShopGrid products={products} hidePartnerBadge />
+          <PortalShop products={products} />
         </>
       )}
     </div>

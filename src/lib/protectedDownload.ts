@@ -20,12 +20,16 @@ export type ProtectedFile = { filename?: string | null; mimeType?: string | null
  * streams the file from local disk. Entitlement/authorisation is the caller's
  * job — this only turns a stored file into a download response.
  */
-export async function deliverProtectedFile(file: ProtectedFile): Promise<NextResponse> {
+export async function deliverProtectedFile(
+  file: ProtectedFile,
+  opts?: { inline?: boolean },
+): Promise<NextResponse> {
   if (!file || typeof file !== 'object' || !file.filename) {
     return NextResponse.json({ error: 'This item has no downloadable file.' }, { status: 404 })
   }
   const filename = file.filename
-  const disposition = `attachment; filename="${safeFilename(filename)}"`
+  const dispositionType = opts?.inline ? 'inline' : 'attachment'
+  const disposition = `${dispositionType}; filename="${safeFilename(filename)}"`
 
   // R2: hand back a short-lived presigned URL and redirect to it.
   if (isR2Configured()) {
