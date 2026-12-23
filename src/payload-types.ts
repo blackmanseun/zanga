@@ -541,6 +541,10 @@ export interface Insight {
    */
   description?: string | null;
   /**
+   * Cover image shown on the insight card and page. Leave empty to use an auto-generated branded cover (seedInsightCovers script).
+   */
+  image?: (string | null) | Media;
+  /**
    * Type, e.g. Research or Insight. Drives the filter chips on /insights.
    */
   category?: string | null;
@@ -1078,6 +1082,7 @@ export interface InsightsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
   description?: T;
+  image?: T;
   category?: T;
   accessLevel?: T;
   leadGated?: T;

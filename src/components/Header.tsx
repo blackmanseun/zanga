@@ -197,7 +197,6 @@ const navItems: NavItem[] = [
           heading: 'Partner Resources',
           links: [
             { label: 'Partner FAQs', href: '/partners/become-a-partner#partner-faqs' },
-            { label: 'Sales Materials', href: '/resources' },
             { label: 'Certification Information', href: '/partners/partner-models#certification' },
             { label: 'Support', href: '/contact' },
           ],

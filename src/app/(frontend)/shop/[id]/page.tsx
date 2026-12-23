@@ -1,14 +1,12 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { headers as nextHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import LexicalContent from '@/components/shop/LexicalContent'
 import ShopBuyPanel from '@/components/shop/ShopBuyPanel'
 import { mediaUrl, type PriceRow, type ShopProduct } from '@/components/shop/shopTypes'
 
-// Reads the signed-in user (partner-only products are gated), so never cache.
 export const dynamic = 'force-dynamic'
 
 type RequiredProduct = { id: string; title?: string | null }
@@ -38,14 +36,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await nextHeaders() })
 
-  // overrideAccess:false + user → partner-only products 404 for non-partners.
+  // The public product page serves only public, active products. Partner-only
+  // products live exclusively in the partner dashboard, so they 404 here for
+  // everyone — including a signed-in partner.
   const doc = (await payload
-    .findByID({ collection: 'products', id, overrideAccess: false, user, depth: 1 })
+    .findByID({ collection: 'products', id, overrideAccess: true, depth: 1 })
     .catch(() => null)) as ProductDoc | null
 
-  if (!doc || doc.active === false) notFound()
+  if (!doc || doc.active === false || doc.accessLevel === 'partner-only') notFound()
 
   const product: ShopProduct = {
     id: String(doc.id),
@@ -53,7 +52,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     accessLevel: doc.accessLevel || 'public',
     prices: Array.isArray(doc.prices) ? doc.prices : [],
   }
-  const isPartnerOnly = product.accessLevel === 'partner-only'
 
   // Prerequisites: specific products (linked) and/or a free-text note.
   const requiredProducts = (Array.isArray(doc.requires) ? doc.requires : [])
@@ -84,11 +82,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   className="aspect-[2/1] w-full object-cover object-center"
                 />
               </div>
-            ) : null}
-            {isPartnerOnly ? (
-              <span className="mb-3 inline-block rounded-full bg-olive/15 px-2 py-0.5 font-Montserrat text-xs font-semibold text-olive-dark">
-                Partner only
-              </span>
             ) : null}
             <h1 className="mb-6 font-MonaSans text-3xl font-bold leading-tight text-gray-900 md:text-4xl">
               {doc.title}

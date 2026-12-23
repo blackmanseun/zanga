@@ -44,6 +44,15 @@ export const Insights: CollectionConfig = {
       },
     },
     {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Cover image shown on the insight card and page. Leave empty to use an auto-generated branded cover (seedInsightCovers script).',
+      },
+    },
+    {
       name: 'category',
       type: 'text',
       admin: {

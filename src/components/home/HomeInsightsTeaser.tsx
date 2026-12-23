@@ -25,8 +25,9 @@ async function latestInsights(): Promise<InsightRow[]> {
       depth: 0,
       overrideAccess: true,
     })
-    return (res.docs as unknown as (InsightRow & { published?: boolean })[])
-      .filter((i) => i.published !== false)
+    // Only published, public insights — partner-only ones live in the dashboard.
+    return (res.docs as unknown as (InsightRow & { published?: boolean; accessLevel?: string })[])
+      .filter((i) => i.published !== false && i.accessLevel !== 'partner-only')
       .slice(0, 4)
       .map((i) => ({ ...i, id: String(i.id) }))
   } catch {
