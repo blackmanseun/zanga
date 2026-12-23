@@ -5,6 +5,7 @@ import config from '@payload-config'
 import InsightsHero from '@/components/insights/InsightsHero'
 import InsightsCta from '@/components/insights/InsightsCta'
 import InsightCard, { type InsightDoc } from '@/components/insights/InsightCard'
+import { mediaUrl } from '@/components/shop/shopTypes'
 
 export const metadata = { title: 'Insights — Zanga' }
 export const dynamic = 'force-dynamic'
@@ -25,8 +26,8 @@ export default async function InsightsPage({
   // The public insights page shows only published, public insights. Partner-only
   // insights live exclusively in the partner dashboard, so they are never listed
   // here — not even to a signed-in partner.
-  const all = (result.docs as unknown[] as InsightDoc[])
-    .map((i) => ({ ...i, id: String(i.id) }))
+  const all = (result.docs as unknown[] as (InsightDoc & { image?: unknown })[])
+    .map((i) => ({ ...i, id: String(i.id), image: mediaUrl(i.image) }))
     .filter((i) => i.published !== false && i.accessLevel !== 'partner-only')
 
   const categories = Array.from(

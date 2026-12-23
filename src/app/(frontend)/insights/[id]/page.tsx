@@ -7,6 +7,7 @@ import config from '@payload-config'
 import BoldZanga from '@/components/ui/BoldZanga'
 import InsightLeadForm from '@/components/insights/InsightLeadForm'
 import ContinueReading from '@/components/insights/ContinueReading'
+import { mediaUrl } from '@/components/shop/shopTypes'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,7 @@ type InsightDoc = {
   description?: string | null
   category?: string | null
   accessLevel?: string | null
+  image?: unknown
   sharing?: string | null
   author?: string | null
   publishedDate?: string | null
@@ -90,6 +92,7 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
   const showLeadForm = leadGated && !entitled
 
   const date = formatDate(insight.publishedDate)
+  const coverUrl = mediaUrl(insight.image)
   const paragraphs = (insight.description || '')
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -110,6 +113,16 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
           {/* Main */}
           <div className="lg:col-span-2">
+            {coverUrl ? (
+              <div className="mb-6 overflow-hidden rounded-2xl border border-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={coverUrl}
+                  alt={insight.title}
+                  className="aspect-[2/1] w-full object-cover object-center"
+                />
+              </div>
+            ) : null}
             <div className="mb-3 flex flex-wrap items-center gap-2">
               {insight.category ? (
                 <span className="text-highlight text-xs font-semibold uppercase tracking-widest font-Montserrat">
