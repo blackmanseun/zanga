@@ -17,6 +17,8 @@ export const ABOUT_ZANGA_ORDER = [
 // ── Assessments & Analytics: groups → sub-sections → ordered titles ──────────
 export type LayoutGroup = {
   title: string
+  /** Shorter label for the section filter chip; falls back to `title`. */
+  filterLabel?: string
   lead?: string
   subsections: { title?: string; titles: string[] }[]
 }
@@ -24,6 +26,7 @@ export type LayoutGroup = {
 export const ASSESSMENTS_LAYOUT: LayoutGroup[] = [
   {
     title: 'Start here: shared foundations',
+    filterLabel: 'Start here',
     lead: 'Three resources support both the Leadership Competency Assessment and the Zanga 360. They are worth returning to before any client work.',
     subsections: [
       {
@@ -37,6 +40,7 @@ export const ASSESSMENTS_LAYOUT: LayoutGroup[] = [
   },
   {
     title: 'Leadership Competency Assessment',
+    filterLabel: 'Zanga Leadership Competency Assessment',
     lead: 'The self-assessment takes about 25 minutes and gives a leader a clear view of where they stand across the four pillars. These resources help you set it up well and run a debrief that moves from scores to practical next steps.',
     subsections: [
       { title: 'Setting up', titles: ['Participant Invitation Email Template'] },
@@ -138,6 +142,7 @@ export function orderByTitles(resources: ResourceDoc[], titles: string[]): Resou
 
 export type RenderGroup = {
   title: string
+  filterLabel?: string
   lead?: string
   subsections: { title?: string; resources: ResourceDoc[] }[]
 }
@@ -153,6 +158,7 @@ export function groupResources(resources: ResourceDoc[], layout: LayoutGroup[]):
 
   const groups: RenderGroup[] = layout.map((g) => ({
     title: g.title,
+    filterLabel: g.filterLabel,
     lead: g.lead,
     subsections: g.subsections.map((sub) => ({
       title: sub.title,

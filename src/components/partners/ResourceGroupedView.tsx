@@ -1,8 +1,38 @@
-import React from 'react'
+'use client'
+
+import React, { useState } from 'react'
 import ResourceCard from '@/components/resources/ResourceCard'
 import type { RenderGroup } from '@/partners/resourceLayout'
 
-/** A resource section rendered as groups → sub-sections → a grid of cards. */
+const ALL = '__all__'
+
+function FilterChip({
+  label,
+  active,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full border px-4 py-1.5 font-Montserrat text-sm font-medium transition-colors ${
+        active
+          ? 'border-terracotta bg-terracotta text-white'
+          : 'border-gray-200 bg-white text-gray-600 hover:border-terracotta hover:text-terracotta'
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+/** A resource section rendered as groups → sub-sections → a grid of cards, with
+ * a section filter so coaches can narrow to just the group they want. */
 export default function ResourceGroupedView({
   title,
   intro,
@@ -12,11 +42,19 @@ export default function ResourceGroupedView({
   intro: string
   groups: RenderGroup[]
 }) {
-  const hasAny = groups.some((g) => g.subsections.some((s) => s.resources.length > 0))
+  // Only groups that actually have cards are shown and offered as filters.
+  const visibleGroups = groups.filter((g) =>
+    g.subsections.some((s) => s.resources.length > 0),
+  )
+  const hasAny = visibleGroups.length > 0
+
+  const [active, setActive] = useState<string>(ALL)
+  const shown =
+    active === ALL ? visibleGroups : visibleGroups.filter((g) => g.title === active)
 
   return (
     <div>
-      <div className="mb-10 max-w-2xl">
+      <div className="mb-8 max-w-2xl">
         <h2 className="font-MonaSans text-2xl font-bold text-gray-800">{title}</h2>
         <p className="mt-2 font-Montserrat text-sm leading-relaxed text-gray-500">{intro}</p>
       </div>
@@ -29,11 +67,23 @@ export default function ResourceGroupedView({
           </p>
         </div>
       ) : (
-        <div className="space-y-12">
-          {groups.map((group) => {
-            const groupHasCards = group.subsections.some((s) => s.resources.length > 0)
-            if (!groupHasCards) return null
-            return (
+        <>
+          {visibleGroups.length > 1 ? (
+            <div className="mb-10 flex flex-wrap gap-2">
+              <FilterChip label="All" active={active === ALL} onClick={() => setActive(ALL)} />
+              {visibleGroups.map((g) => (
+                <FilterChip
+                  key={g.title}
+                  label={g.filterLabel ?? g.title}
+                  active={active === g.title}
+                  onClick={() => setActive(g.title)}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          <div className="space-y-12">
+            {shown.map((group) => (
               <section key={group.title}>
                 <h3 className="font-MonaSans text-lg font-bold text-gray-900">{group.title}</h3>
                 {group.lead ? (
@@ -48,7 +98,7 @@ export default function ResourceGroupedView({
                     return (
                       <div key={sub.title ?? i}>
                         {sub.title ? (
-                          <h4 className="mb-4 font-Montserrat text-xs font-semibold uppercase tracking-wider text-terracotta">
+                          <h4 className="mb-4 font-MonaSans text-base font-bold text-terracotta">
                             {sub.title}
                           </h4>
                         ) : null}
@@ -62,9 +112,9 @@ export default function ResourceGroupedView({
                   })}
                 </div>
               </section>
-            )
-          })}
-        </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   )
