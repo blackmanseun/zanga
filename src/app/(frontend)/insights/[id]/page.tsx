@@ -78,16 +78,16 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
   } catch {
     insight = null
   }
-  if (!insight || insight.published === false) notFound()
+  // Partner-only insights live exclusively in the partner dashboard, so they
+  // 404 on the public site for everyone — including a signed-in partner.
+  if (!insight || insight.published === false || insight.accessLevel === 'partner-only') notFound()
 
   const { user } = await payload.auth({ headers: await nextHeaders() })
   const entitled = isEntitled(user as AuthedUser)
-  const partnerOnly = insight.accessLevel === 'partner-only'
   const leadGated = Boolean(insight.leadGated)
-  // Entitled partners/admins bypass every gate; otherwise partner-only shows the
-  // sign-in gate, and lead-gated shows the email-capture form.
-  const canDownload = entitled || (!partnerOnly && !leadGated)
-  const showLeadForm = leadGated && !entitled && !partnerOnly
+  // Admins/approved partners bypass the lead-capture gate; everyone else fills
+  // the short email form before a lead-gated insight unlocks.
+  const showLeadForm = leadGated && !entitled
 
   const date = formatDate(insight.publishedDate)
   const paragraphs = (insight.description || '')
@@ -114,11 +114,6 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
               {insight.category ? (
                 <span className="text-highlight text-xs font-semibold uppercase tracking-widest font-Montserrat">
                   {insight.category}
-                </span>
-              ) : null}
-              {partnerOnly ? (
-                <span className="inline-block rounded-full bg-olive/15 px-2 py-0.5 font-Montserrat text-xs font-semibold text-olive-dark">
-                  Partner only
                 </span>
               ) : null}
             </div>
@@ -181,40 +176,28 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
                   />
                 ) : (
                   <>
-                    <p className="mb-1 font-MonaSans font-bold text-gray-900">
-                      {canDownload ? 'Download this insight' : 'For partners only'}
-                    </p>
+                    <p className="mb-1 font-MonaSans font-bold text-gray-900">Download this insight</p>
                     <p className="mb-5 font-Montserrat text-sm text-gray-500">
-                      {canDownload
-                        ? `${fileLabel(insight.file)}${hasSecondary ? ` · ${fileLabel(insight.secondaryFile)}` : ''}`
-                        : 'Sign in as an approved partner to download this insight.'}
+                      {fileLabel(insight.file)}
+                      {hasSecondary ? ` · ${fileLabel(insight.secondaryFile)}` : ''}
                     </p>
 
-                    {canDownload ? (
-                      <div className="flex flex-col gap-3">
-                        <a
-                          href={`/insights/${insight.id}/download`}
-                          className="inline-flex items-center justify-center rounded-lg bg-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                        >
-                          {insight.buttonLabel || 'Download'}
-                        </a>
-                        {hasSecondary ? (
-                          <a
-                            href={`/insights/${insight.id}/download?f=secondary`}
-                            className="inline-flex items-center justify-center rounded-lg border border-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
-                          >
-                            {insight.secondaryButtonLabel || 'Download'}
-                          </a>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <Link
-                        href="/partners/login"
+                    <div className="flex flex-col gap-3">
+                      <a
+                        href={`/insights/${insight.id}/download`}
                         className="inline-flex items-center justify-center rounded-lg bg-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-white transition-opacity hover:opacity-90"
                       >
-                        Partner sign in →
-                      </Link>
-                    )}
+                        {insight.buttonLabel || 'Download'}
+                      </a>
+                      {hasSecondary ? (
+                        <a
+                          href={`/insights/${insight.id}/download?f=secondary`}
+                          className="inline-flex items-center justify-center rounded-lg border border-terracotta px-5 py-3 font-Montserrat text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-white"
+                        >
+                          {insight.secondaryButtonLabel || 'Download'}
+                        </a>
+                      ) : null}
+                    </div>
                   </>
                 )}
 

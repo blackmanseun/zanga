@@ -1,6 +1,5 @@
 import React from 'react'
 import Link from 'next/link'
-import { headers as nextHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import InsightsHero from '@/components/insights/InsightsHero'
@@ -10,15 +9,6 @@ import InsightCard, { type InsightDoc } from '@/components/insights/InsightCard'
 export const metadata = { title: 'Insights — Zanga' }
 export const dynamic = 'force-dynamic'
 
-type AuthedUser = { id: string; collection?: string; status?: string } | null
-
-function isEntitled(user: AuthedUser): boolean {
-  if (!user) return false
-  if (user.collection === 'users') return true
-  if (user.collection === 'partners') return user.status === 'approved'
-  return false
-}
-
 export default async function InsightsPage({
   searchParams,
 }: {
@@ -27,18 +17,17 @@ export default async function InsightsPage({
   const { category: activeCategory } = await searchParams
 
   const payload = await getPayload({ config })
-  // Insights are public; overrideAccess lets us read the file metadata for the
-  // type badge server-side without exposing anything (every insight is public).
-  const { user } = await payload.auth({ headers: await nextHeaders() })
-  const entitled = isEntitled(user as AuthedUser)
 
   const result = await payload
     .find({ collection: 'insights', overrideAccess: true, depth: 1, limit: 200, sort: '-publishedDate' })
     .catch(() => ({ docs: [] as unknown[] }))
 
+  // The public insights page shows only published, public insights. Partner-only
+  // insights live exclusively in the partner dashboard, so they are never listed
+  // here — not even to a signed-in partner.
   const all = (result.docs as unknown[] as InsightDoc[])
     .map((i) => ({ ...i, id: String(i.id) }))
-    .filter((i) => i.published !== false)
+    .filter((i) => i.published !== false && i.accessLevel !== 'partner-only')
 
   const categories = Array.from(
     new Set(all.map((i) => (i.category || '').trim()).filter(Boolean)),
@@ -77,7 +66,7 @@ export default async function InsightsPage({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               {visible.map((insight) => (
-                <InsightCard key={insight.id} insight={insight} entitled={entitled} />
+                <InsightCard key={insight.id} insight={insight} />
               ))}
             </div>
           )}

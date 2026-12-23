@@ -1,15 +1,12 @@
 import React from 'react'
 import Link from 'next/link'
-import { headers as nextHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import ResourcesHero from '@/components/resources/ResourcesHero'
 import ResourcesCta from '@/components/resources/ResourcesCta'
-import ResourcesSignInGate from '@/components/resources/ResourcesSignInGate'
 import ResourceCard, { type ResourceDoc } from '@/components/resources/ResourceCard'
 
 export const metadata = { title: 'Resources — Zanga' }
-// Reads the signed-in user (to reveal partner-only resources), so never cache.
 export const dynamic = 'force-dynamic'
 
 export default async function ResourcesPage({
@@ -20,15 +17,15 @@ export default async function ResourcesPage({
   const { category: activeCategory } = await searchParams
 
   const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await nextHeaders() })
 
-  // Access control does the gating: public resources for everyone, partner-only
-  // ones only for approved partners / admins (never returned to anyone else).
+  // The public resource library shows only public resources. Partner-only
+  // resources live exclusively in the partner dashboard, so they are never
+  // surfaced here — not even to a signed-in partner.
   const result = await payload
     .find({
       collection: 'resources',
-      overrideAccess: false,
-      user,
+      overrideAccess: true,
+      where: { accessLevel: { equals: 'public' } },
       depth: 1,
       limit: 200,
       sort: '-createdAt',
@@ -74,17 +71,34 @@ export default async function ResourcesPage({
 
         <div className="max-w-7xl mx-auto">
           {visible.length === 0 ? (
-            // The whole library is partner-only. A logged-out visitor sees the
-            // sign-in gate; a signed-in viewer with nothing visible (e.g. a
-            // partner awaiting approval) sees a plain empty state.
-            user ? (
+            filterActive ? (
               <p className="mx-auto max-w-md py-10 text-center font-Montserrat text-sm leading-relaxed text-gray-500">
-                {filterActive
-                  ? 'No resources in this category yet.'
-                  : 'No resources are available for your account yet. Once your partner access is approved, they’ll appear here.'}
+                No resources in this category yet.
               </p>
             ) : (
-              <ResourcesSignInGate />
+              <div className="mx-auto max-w-xl rounded-3xl border border-gray-100 bg-gray-50 px-6 py-16 text-center">
+                <h2 className="font-MonaSans text-2xl font-bold text-gray-900 md:text-3xl">
+                  Looking for partner resources?
+                </h2>
+                <p className="mx-auto mt-3 max-w-md font-Montserrat text-gray-500">
+                  Sales materials, templates and enablement content are housed in the partner
+                  dashboard. Sign in to access the full library, or apply to become a partner.
+                </p>
+                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <Link
+                    href="/partners/login"
+                    className="rounded-full bg-terracotta px-8 py-3 font-Montserrat text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                  >
+                    Partner sign in
+                  </Link>
+                  <Link
+                    href="/partners/become-a-partner"
+                    className="rounded-full border border-gray-300 px-8 py-3 font-Montserrat text-sm font-semibold text-gray-700 transition-colors hover:border-terracotta hover:text-terracotta"
+                  >
+                    Become a partner
+                  </Link>
+                </div>
+              </div>
             )
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
