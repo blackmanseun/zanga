@@ -133,7 +133,7 @@ export default async function PartnerOverviewPage() {
             </p>
             <h2 className="mt-1 font-MonaSans text-2xl font-bold leading-tight text-gray-800">
               Bring deeper insight to every client,
-              <br />
+              <br className="hidden md:block"/>
               and the support to win your next one.
             </h2>
             <p className="mt-3 font-Montserrat text-sm leading-relaxed text-gray-500">
@@ -149,7 +149,7 @@ export default async function PartnerOverviewPage() {
           </div>
           <TakeTourButton />
         </div>
-        <p className="relative mt-4 font-Montserrat text-xs text-gray-400">
+        <p className="relative mt-4 font-Montserrat text-sm text-gray-400">
           New here? Take the quick tour to see where everything lives, then explore at your own pace.
         </p>
       </div>

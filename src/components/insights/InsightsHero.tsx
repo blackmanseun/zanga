@@ -20,12 +20,11 @@ export default function InsightsHero() {
 
           <div className="relative p-8">
             <h1 className="max-w-3xl font-MonaSans text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              Thinking that moves <br className="hidden md:block" /> the needle
+              Thinking that <br className="hidden md:block" />moves the needle
             </h1>
             <div className="mt-6 flex max-w-xl items-start gap-3">
               <p className="font-Montserrat text-base leading-relaxed text-white/85">
                 Research, perspectives, and practical knowledge from Zanga&apos;s coaches, data team,{' '}
-                <br className="hidden md:block" />
                 and leadership experts across Africa.
               </p>
             </div>

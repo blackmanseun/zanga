@@ -47,9 +47,9 @@ export default function PartnerModelsCertification() {
 
                     <div className="relative mt-8 lg:mt-0">
                         <img
-                            src="https://res.cloudinary.com/xdufulll/image/upload/f_auto,q_auto,c_limit,w_1600,h_1600/zanga-site/partner-models/302"
+                            src="https://res.cloudinary.com/xdufulll/image/upload/v1792427532/zanga-site/189.jpg"
                             alt="Zanga practitioners in a certification session"
-                            className="w-full h-[20rem] sm:h-[26rem] object-cover rounded-2xl"
+                            className="w-full h-[20rem] sm:h-[28rem] object-cover rounded-2xl"
                         />
                     </div>
                 </div>
