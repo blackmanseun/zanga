@@ -103,6 +103,31 @@ export function sendActivationEmail(args: {
   })
 }
 
+/**
+ * Email-verification code sent during partner signup, before the pending account
+ * is created. The applicant enters the code to confirm they own the inbox.
+ */
+export function sendSignupCodeEmail(args: {
+  to: string
+  firstName?: string
+  code: string
+}): Promise<SendEmailResult> {
+  const codeBlock = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px auto 4px"><tr>
+     <td style="border:1px solid #ececec;border-radius:10px;background:#faf8f6;padding:16px 28px;font-family:'Courier New',Courier,monospace;font-size:30px;font-weight:700;letter-spacing:10px;color:${INK}">${escapeHtml(
+       args.code,
+     )}</td>
+   </tr></table>`
+  const content = `${heading('Confirm your email')}${greeting(args.firstName)}
+    ${para('Use this code to finish creating your Zanga partner account:')}
+    ${codeBlock}
+    ${para(`<span style="font-size:13px;color:${MUTED}">This code expires in 10 minutes. If you didn't start a signup, you can ignore this email.</span>`)}`
+  return sendEmail({
+    to: args.to,
+    subject: `Your Zanga verification code is ${args.code}`,
+    html: layout(content, 'Your Zanga partner signup verification code.'),
+  })
+}
+
 /** Partner-initiated password reset. */
 export function sendResetEmail(args: { to: string; firstName?: string; link: string }): Promise<SendEmailResult> {
   const content = `${heading('Reset your password')}${greeting(args.firstName)}

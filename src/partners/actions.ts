@@ -7,16 +7,31 @@ import { headers as nextHeaders } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { HONEYPOT_FIELD } from '@/forms/options'
 import { createOdooLead } from '@/forms/odoo'
-import { sendResetEmail } from '@/email/partnerEmails'
+import { sendResetEmail, sendSignupCodeEmail } from '@/email/partnerEmails'
 import { partnerUrl } from '@/lib/siteUrl'
 import { uploadPartnerAvatar } from '@/lib/cloudinaryAvatar'
+import { verifyTurnstile, TURNSTILE_FIELD } from '@/lib/turnstile'
+import {
+  generateSignupCode,
+  mintSignupToken,
+  payloadFromToken,
+  readSignupToken,
+  verifySignupCode,
+  type SignupPayload,
+} from '@/lib/signupVerification'
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string }
+/** Signup step 1 hands the browser a signed token to carry into the code step. */
+export type SignupStartResult =
+  | { ok: true; token: string; message?: string }
+  | { ok: false; error: string }
 export type AvatarResult = { ok: true; url: string } | { ok: false; error: string }
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024 // 5MB
 
 const GENERIC_ERROR = 'Something went wrong. Please try again in a moment.'
+const EXISTS_ERROR =
+  'An account with this email already exists. Try signing in, or reset your password if you’ve forgotten it.'
 const MIN_PASSWORD = 8
 
 const text = (formData: FormData, name: string) => {
@@ -28,19 +43,14 @@ const isBot = (formData: FormData) => text(formData, HONEYPOT_FIELD) !== ''
 
 const resetLink = (token: string) => partnerUrl(`/partners/reset/${token}`)
 
-/**
- * Self-serve partner signup. Always creates the account as `pending` /
- * `self-signup` regardless of any submitted status, and runs with
- * overrideAccess because the `partners` collection forbids open creation.
- *
- * No password is collected here: an admin must approve the account first, and on
- * approval the partner is emailed a one-time activation link to set their own
- * password (same flow as migrated partners). See the approval hook in
- * src/collections/Partners.ts.
- */
-export async function registerPartner(formData: FormData): Promise<AuthResult> {
-  if (isBot(formData)) return { ok: true }
+/** The client's IP (best-effort), for Turnstile's optional remoteip check. */
+async function clientIp(): Promise<string | null> {
+  const h = await nextHeaders()
+  return h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || null
+}
 
+/** Read and validate the shared signup fields from a form. */
+function readSignupFields(formData: FormData): SignupPayload | { error: string } {
   const firstName = text(formData, 'firstName')
   const lastName = text(formData, 'lastName')
   const email = text(formData, 'email').toLowerCase()
@@ -50,33 +60,50 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
   const organisationName = optional(text(formData, 'organisationName'))
 
   if (!firstName || !lastName || !email) {
-    return { ok: false, error: 'Please provide your first name, last name and email.' }
+    return { error: 'Please provide your first name, last name and email.' }
   }
   if (accountType === 'group' && !organisationName) {
-    return { ok: false, error: 'Please enter your organisation / group name.' }
+    return { error: 'Please enter your organisation / group name.' }
   }
+  return { firstName, lastName, email, phone, country, accountType, organisationName }
+}
 
-  const EXISTS_ERROR =
-    'An account with this email already exists. Try signing in, or reset your password if you’ve forgotten it.'
+/** Email the code, or (when Brevo is unconfigured in dev) log it so signup still works. */
+async function deliverSignupCode(payload: SignupPayload, code: string): Promise<boolean> {
+  const sent = await sendSignupCodeEmail({ to: payload.email, firstName: payload.firstName, code })
+  if (sent.ok) return true
+  if (sent.skipped) {
+    console.warn(`[signup] email not configured — verification code for ${payload.email} is ${code}`)
+    return true
+  }
+  return false
+}
 
-  let created = false
+/**
+ * Create the pending partner account and raise the CRM lead. Only reached after
+ * the applicant's email has been verified with the code. Always creates as
+ * `pending` / `self-signup` and runs with overrideAccess (the `partners`
+ * collection forbids open creation). No password is collected: an admin approves
+ * first, then the partner is emailed a one-time activation link to set their own.
+ */
+async function createPendingPartner(payload: SignupPayload): Promise<AuthResult> {
+  const { firstName, lastName, email, phone, country, accountType, organisationName } = payload
+
   try {
-    const payload = await getPayload({ config })
+    const p = await getPayload({ config })
 
     // Explicitly flag a repeat signup: Payload's own duplicate-email error comes
     // back as a generic validation error, so check first and give a clear message.
-    const existing = await payload.find({
+    const existing = await p.find({
       collection: 'partners',
       where: { email: { equals: email } },
       limit: 1,
       depth: 0,
       overrideAccess: true,
     })
-    if (existing.totalDocs > 0) {
-      return { ok: false, error: EXISTS_ERROR }
-    }
+    if (existing.totalDocs > 0) return { ok: false, error: EXISTS_ERROR }
 
-    await payload.create({
+    await p.create({
       collection: 'partners',
       overrideAccess: true,
       data: {
@@ -95,7 +122,6 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
         source: accountType === 'group' ? 'group' : 'self-signup',
       },
     })
-    created = true
   } catch (error) {
     // Fallback: catch a duplicate that slipped past the pre-check (race condition).
     const message = error instanceof Error ? error.message : ''
@@ -107,30 +133,111 @@ export async function registerPartner(formData: FormData): Promise<AuthResult> {
   }
 
   // Additive: alert the team in Odoo CRM. Never fails the signup.
-  if (created) {
-    const isGroup = accountType === 'group'
-    await createOdooLead({
-      name: `Partner signup — ${isGroup ? organisationName : `${firstName} ${lastName}`}`,
-      contactName: `${firstName} ${lastName}`,
-      email,
-      phone,
-      details: [
-        ['Account type', isGroup ? 'Group' : 'Individual'],
-        ...(isGroup ? [['Organisation', organisationName] as [string, string | undefined]] : []),
-        ['First name', firstName],
-        ['Last name', lastName],
-        ['Email', email],
-        ['Phone', phone],
-        ['Country', country],
-        ['Type', 'Self-serve partner account signup (pending approval)'],
-      ],
-    })
-  }
+  const isGroup = accountType === 'group'
+  await createOdooLead({
+    name: `Partner signup — ${isGroup ? organisationName : `${firstName} ${lastName}`}`,
+    contactName: `${firstName} ${lastName}`,
+    email,
+    phone,
+    details: [
+      ['Account type', isGroup ? 'Group' : 'Individual'],
+      ...(isGroup ? [['Organisation', organisationName] as [string, string | undefined]] : []),
+      ['First name', firstName],
+      ['Last name', lastName],
+      ['Email', email],
+      ['Phone', phone],
+      ['Country', country],
+      ['Type', 'Self-serve partner account signup (pending approval)'],
+    ],
+  })
 
   return {
     ok: true,
     message:
       'Thanks for signing up. Your account is pending approval — once it’s approved, we’ll email you a link to set your password and sign in.',
+  }
+}
+
+/**
+ * Self-serve partner signup, step 1. Validates the fields, checks the Cloudflare
+ * Turnstile CAPTCHA, makes sure the email isn't already registered, then emails a
+ * verification code and returns a signed token carrying the (not-yet-created)
+ * signup payload. The account is created only in step 2, once the code is entered,
+ * so a typo'd or someone else's email can never raise a pending account.
+ */
+export async function startPartnerSignup(formData: FormData): Promise<SignupStartResult> {
+  const fields = readSignupFields(formData)
+  if ('error' in fields) return { ok: false, error: fields.error }
+
+  // Honeypot bots: look successful, but never send a code or create anything.
+  if (isBot(formData)) return { ok: true, token: mintSignupToken(fields, generateSignupCode()) }
+
+  const human = await verifyTurnstile(text(formData, TURNSTILE_FIELD), await clientIp())
+  if (!human) {
+    return { ok: false, error: 'Please complete the “I’m human” check and try again.' }
+  }
+
+  // Reject a repeat signup before emailing a code.
+  try {
+    const p = await getPayload({ config })
+    const existing = await p.find({
+      collection: 'partners',
+      where: { email: { equals: fields.email } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (existing.totalDocs > 0) return { ok: false, error: EXISTS_ERROR }
+  } catch (error) {
+    console.error('Partner signup pre-check failed', error)
+    return { ok: false, error: GENERIC_ERROR }
+  }
+
+  const code = generateSignupCode()
+  if (!(await deliverSignupCode(fields, code))) {
+    return {
+      ok: false,
+      error: 'We couldn’t send your verification code. Please check the email address and try again.',
+    }
+  }
+
+  return {
+    ok: true,
+    token: mintSignupToken(fields, code),
+    message: `We’ve emailed a 6-digit code to ${fields.email}. Enter it below to finish creating your account.`,
+  }
+}
+
+/**
+ * Self-serve partner signup, step 2. Verifies the emailed code against the signed
+ * token from step 1, then creates the pending account.
+ */
+export async function completePartnerSignup(formData: FormData): Promise<AuthResult> {
+  const body = readSignupToken(text(formData, 'token'))
+  if (!body) {
+    return { ok: false, error: 'Your verification session has expired. Please start again.' }
+  }
+  if (!verifySignupCode(body, text(formData, 'code'))) {
+    return { ok: false, error: 'That code is incorrect or has expired. Please check your email and try again.' }
+  }
+  return createPendingPartner(payloadFromToken(body))
+}
+
+/** Re-send the signup verification code, reusing the signed token from step 1. */
+export async function resendPartnerSignupCode(formData: FormData): Promise<SignupStartResult> {
+  const body = readSignupToken(text(formData, 'token'))
+  if (!body) {
+    return { ok: false, error: 'Your verification session has expired. Please start again.' }
+  }
+  const payload = payloadFromToken(body)
+  const code = generateSignupCode()
+  if (!(await deliverSignupCode(payload, code))) {
+    return { ok: false, error: 'We couldn’t resend your code just now. Please try again in a moment.' }
+  }
+  return {
+    ok: true,
+    token: mintSignupToken(payload, code),
+    message: `We’ve sent a new code to ${payload.email}.`,
   }
 }
 
