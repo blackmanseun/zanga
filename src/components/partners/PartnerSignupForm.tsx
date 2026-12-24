@@ -1,22 +1,106 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useTransition } from 'react'
 import { inputClasses, labelClasses, FormError, HoneypotField, PhoneField, SuccessMessage } from '@/components/modal/ModalFormFields'
-import { registerPartner } from '@/partners/actions'
-import { useAuthForm } from './useAuthForm'
+import {
+  startPartnerSignup,
+  completePartnerSignup,
+  resendPartnerSignupCode,
+} from '@/partners/actions'
+import TurnstileWidget from './TurnstileWidget'
 
 const Required = () => <span className="text-terracotta"> *</span>
 
-export default function PartnerSignupForm() {
-  const { submitted, message, error, pending, submit } = useAuthForm(registerPartner)
-  const [isOrganization, setIsOrganization] = useState(false)
+const captchaEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+export default function PartnerSignupForm() {
+  const [step, setStep] = useState<'details' | 'code' | 'done'>('details')
+  const [isOrganization, setIsOrganization] = useState(false)
+  const [token, setToken] = useState('')
+  const [code, setCode] = useState('')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [pending, startTransition] = useTransition()
+
+  // Turnstile token gates the step-1 button; bump resetKey to fetch a fresh one.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
+
+  const handleDetailsSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    submit(e.currentTarget)
+    setError('')
+    const formData = new FormData(e.currentTarget)
+    startTransition(async () => {
+      try {
+        const result = await startPartnerSignup(formData)
+        if (result.ok) {
+          setToken(result.token)
+          setMessage(result.message ?? '')
+          setCode('')
+          setStep('code')
+        } else {
+          setError(result.error)
+          // A used/expired Turnstile token can't be reused — get a fresh one.
+          setCaptchaToken(null)
+          setCaptchaReset((n) => n + 1)
+        }
+      } catch {
+        setError('We couldn’t reach the server. Please check your connection and try again.')
+      }
+    })
   }
 
-  if (submitted) {
+  const handleCodeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError('')
+    const formData = new FormData()
+    formData.set('token', token)
+    formData.set('code', code)
+    startTransition(async () => {
+      try {
+        const result = await completePartnerSignup(formData)
+        if (result.ok) {
+          setMessage(result.message ?? '')
+          setStep('done')
+        } else {
+          setError(result.error)
+        }
+      } catch {
+        setError('We couldn’t reach the server. Please check your connection and try again.')
+      }
+    })
+  }
+
+  const handleResend = () => {
+    setError('')
+    const formData = new FormData()
+    formData.set('token', token)
+    startTransition(async () => {
+      try {
+        const result = await resendPartnerSignupCode(formData)
+        if (result.ok) {
+          setToken(result.token)
+          setMessage(result.message ?? '')
+        } else {
+          setError(result.error)
+        }
+      } catch {
+        setError('We couldn’t reach the server. Please check your connection and try again.')
+      }
+    })
+  }
+
+  const startOver = () => {
+    setStep('details')
+    setToken('')
+    setCode('')
+    setMessage('')
+    setError('')
+    setCaptchaToken(null)
+    setCaptchaReset((n) => n + 1)
+  }
+
+  if (step === 'done') {
     return (
       <SuccessMessage
         title="Thanks for signing up"
@@ -28,8 +112,64 @@ export default function PartnerSignupForm() {
     )
   }
 
+  if (step === 'code') {
+    return (
+      <form onSubmit={handleCodeSubmit} className="space-y-4">
+        <div>
+          <h3 className="font-MonaSans text-lg font-bold text-gray-900">Check your email</h3>
+          <p className="mt-1 font-Montserrat text-sm text-gray-500">
+            {message || 'Enter the 6-digit code we emailed you to finish creating your account.'}
+          </p>
+        </div>
+        <div>
+          <label htmlFor="su-code" className={labelClasses}>Verification code<Required /></label>
+          <input
+            id="su-code"
+            name="code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={6}
+            required
+            autoFocus
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            className={`${inputClasses} text-center text-2xl font-semibold tracking-[0.5em]`}
+          />
+        </div>
+        <FormError message={error} />
+        <button
+          type="submit"
+          disabled={pending || code.length !== 6}
+          className="w-full bg-olive text-white py-3.5 rounded-md font-semibold hover:bg-olive/90 transition-colors font-Montserrat disabled:opacity-60 disabled:cursor-wait"
+        >
+          {pending ? 'Verifying…' : 'Verify & create account'}
+        </button>
+        <div className="flex items-center justify-between text-sm font-Montserrat">
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={pending}
+            className="text-olive hover:underline disabled:opacity-60"
+          >
+            Resend code
+          </button>
+          <button
+            type="button"
+            onClick={startOver}
+            disabled={pending}
+            className="text-gray-500 hover:text-gray-700 disabled:opacity-60"
+          >
+            Use a different email
+          </button>
+        </div>
+      </form>
+    )
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleDetailsSubmit} className="space-y-4">
       <label className="flex items-center gap-3 cursor-pointer select-none">
         {/* The checkbox carries the account type: present ("group") only when checked. */}
         <input
@@ -94,13 +234,16 @@ export default function PartnerSignupForm() {
         one and sign in.
       </p>
       <HoneypotField />
+      {captchaEnabled && (
+        <TurnstileWidget onToken={setCaptchaToken} resetKey={captchaReset} />
+      )}
       <FormError message={error} />
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || (captchaEnabled && !captchaToken)}
         className="w-full bg-olive text-white py-3.5 rounded-md font-semibold hover:bg-olive/90 transition-colors font-Montserrat disabled:opacity-60 disabled:cursor-wait"
       >
-        {pending ? 'Creating account…' : 'Create partner account'}
+        {pending ? 'Sending code…' : 'Continue'}
       </button>
     </form>
   )
